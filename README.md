@@ -14,10 +14,8 @@ The current development pins use `CaptureDetections` and the renamed capture-res
 topics. Their [6 November software verification](docs/evidence/2026-11-06-capture-detections/README.md)
 is separate from the earlier hardware/installation records, which retain their
 original interfaces and revisions.
-Jah selects `r20261116-cli-output-v2`. For commands and installed paths, see the
-[everyday guide](docs/everyday-jah.md). The
-[16 November verification](docs/evidence/2026-11-16-cli-output/README.md)
-records the build, CLI checks and activation.
+For Jah's active release, browser access, commands and installed paths, see the
+[everyday guide](docs/everyday-jah.md).
 The composition connects one selected D455 or OAK-D to the cone detector,
 COCO 80 detector, or both TensorRT detectors, renders overlays on exact retained RGB captures, and uses
 `robot_runtime`'s ROS-image/WebRTC reference viewer.
