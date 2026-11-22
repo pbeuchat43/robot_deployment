@@ -97,6 +97,11 @@ def main(argv=None):
                                 check=True, text=True, capture_output=True, timeout=20)
         return json.loads(result.stdout)
 
+    def web(action):
+        result = subprocess.run([Path(sys.prefix) / "bin/lucid_conduct", "--site", records / "site.json",
+                                 "web", action, "--json"], check=True, text=True, capture_output=True, timeout=25)
+        return json.loads(result.stdout)
+
     try:
         activate(site, "first")
         first = wait_for(lambda: value if (value := status())["fresh"] and value["config_revision"] == revisions["first"] else None)
@@ -104,6 +109,24 @@ def main(argv=None):
         report["checks"].append("selection_starts_management_without_workloads")
         started = cli("start", "fixture")
         wait_for(lambda: status()["units"][0]["lifecycle"] == "running")
+        online = wait_for(lambda: value if (value := web("status"))["web"] == "ready" else None)
+        web_name, manager_name = (row["unit"] for row in online["services"])
+        assert (manager_name, web_name) == services.names(site)
+        manager_pid = online["services"][1]["pid"]
+        stopped = web("stop")
+        assert stopped["web"] == "stopped" and stopped["services"][0]["pid"] == 0
+        with socket.socket() as client:
+            client.settimeout(1)
+            assert client.connect_ex(("127.0.0.1", web_port)) != 0
+        resumed = web("start")
+        restarted = web("restart")
+        for result in (stopped, resumed, restarted):
+            assert result["services"][1]["pid"] == manager_pid > 0
+        assert resumed["web"] == restarted["web"] == "ready"
+        assert resumed["services"][0]["pid"] != restarted["services"][0]["pid"]
+        unit = status()["units"][0]
+        assert unit["run_id"] == started["run_id"] and unit["lifecycle"] == "running"
+        report["checks"].append("web_status_stop_start_restart_preserve_manager_and_live_workload")
         try:
             activate(site, "second")
             raise AssertionError("Selection changed with an owned workload")

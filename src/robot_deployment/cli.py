@@ -98,6 +98,15 @@ def build_parser(prog=None):
     shell_install = shells.add_parser("install")
     shell_install.add_argument("--alias", action="store_true", help="Request the optional short Bash alias")
     shells.add_parser("remove")
+    web = families.add_parser("web", help="Inspect or control the selected browser interface")
+    web_actions = web.add_subparsers(dest="web_action", required=True)
+    for name, description in (
+        ("status", "Show browser URL, HTTPS health, manager connection and service startup"),
+        ("start", "Start the web service and its manager dependency"),
+        ("stop", "Stop the web service and close browser sessions"),
+        ("restart", "Restart the web service and close existing browser sessions"),
+    ):
+        web_actions.add_parser(name, help=description, description=description)
     runtime = families.add_parser("runtime", help="Use robot_runtime's shared standalone grammar and policy")
     from robot_runtime.cli import configure_parser
     configure_parser(runtime, output_options=False)
@@ -166,6 +175,8 @@ def route(args, argv):
             target="rc_car" if target == "rc-car" else target)
     if family == "doctor":
         return "robot_deployment.commands:doctor", common
+    if family == "web":
+        return "robot_deployment.web_service:operate", dict(common, action=args.web_action)
     if family == "build":
         return "robot_deployment.build:ros" if args.build_kind == "ros" else "robot_deployment.firmware:build", dict(common,
             **(dict(workspace=args.workspace, clean=args.clean) if args.build_kind == "ros" else

@@ -38,6 +38,7 @@ class CliTests(unittest.TestCase):
             ["flash", "mcu", "bno08x", "--manifest", "/abs/manifest", "--device-id", "0123456789ABCDEF"],
             ["runtime", "--state", "/abs/state", "start", "perception"],
             ["shell", "install", "--alias"], ["shell", "remove"],
+            *[["web", action] for action in ("status", "start", "stop", "restart")],
         ]
         with patch("subprocess.run", side_effect=AssertionError("Must not execute")), patch("robot_runtime.ipc.request", side_effect=AssertionError("Must not contact manager")):
             for argv in routes:
@@ -83,6 +84,7 @@ class CliTests(unittest.TestCase):
                 self.assertEqual(error.exception.code, 0)
             self.assertIn("runtime", complete(["run"]))
             self.assertIn("restart", complete(["runtime", "re"]))
+            self.assertEqual(complete(["web", "st"]), ["start", "status", "stop"])
             self.assertIn("student", complete(["build", "ros", "st"]))
             self.assertIn("--json", complete(["doctor", "--j"]))
             output = io.StringIO()

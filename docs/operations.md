@@ -179,6 +179,24 @@ login also needs an explicitly configured lingering account. Neither starts
 perception or video. Inspect logs with `journalctl --user -u UNIT`; never assume
 service-start acceptance establishes browser or camera readiness.
 
+Use the selected account's CLI for everyday browser access:
+
+```bash
+lucid_conduct web status
+lucid_conduct web start
+lucid_conduct web stop
+lucid_conduct web restart
+```
+
+`web status` shows dashboard and video URLs, the selected release, a certificate-checked
+HTTPS request, and whether the browser has fresh manager data for this profile.
+The service table shows current and startup states. An enabled user unit with account
+lingering starts at boot. `--json` exposes the same observations for scripts.
+A successful status read can report `stopped` or `degraded`.
+Starting web can also start its manager dependency. Stopping or restarting web
+ends browser sessions and disconnects viewers. Supervised workloads keep running.
+Use `lucid_conduct runtime status --fresh` to inspect them directly.
+
 Normal selection records the local site context and installs an owned wrapper,
 Bash completion and startup hook. Load the reported snippet or open a new Bash
 session. Use `--no-shell` to leave shell integration alone. The optional short

@@ -19,16 +19,23 @@ def names(site):
     return ("robot-manager-" + namespace + ".service", "robot-web-" + namespace + ".service")
 
 
+def web_origin(site):
+    network = site["network"]
+    host = network["hostname"]
+    if ":" in host:
+        host = f"[{host}]"
+    return f"https://{host}:{network['web_port']}"
+
+
 def templates(site):
     root = Path(site["storage"]["installation_root"])
     data = Path(site["storage"]["data_root"])
     python = root / "current/venv/bin/python"
     manager, web = names(site)
     network, credentials = site["network"], site["credentials"]
-    origin_host = network["hostname"]
     manager_argv = [python, "-m", "robot_runtime.manager", "--profile", root / "current/runtime.json", "--state", data / "runtime"]
     web_argv = [python, "-m", "robot_runtime.web", "--state", data / "runtime", "--origin",
-        f"https://{origin_host}:{network['web_port']}", "--bind", network["web_host"], "--port", str(network["web_port"]),
+        web_origin(site), "--bind", network["web_host"], "--port", str(network["web_port"]),
         "--credential", credentials["web_secret_file"], "--cert", credentials["tls_certificate_file"], "--key", credentials["tls_private_key_file"]]
     result = {}
     for name, argv in ((manager, manager_argv), (web, web_argv)):
@@ -98,13 +105,15 @@ def remove(site, directory):
     write_json(record, previous)
 
 
-def verify_owned(site, directory):
+def verify_owned(site, directory, *, required=()):
     record = Path(site["storage"]["data_root"]) / "deployment/services.json"
     previous = json.loads(record.read_text()) if record.exists() else {}
     for name in names(site):
         path = Path(directory) / name
         observed = subprocess.run(["systemctl", "--user", "show", "--property=FragmentPath", "--value", name],
                                   text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.strip()
+        if name in required:
+            require(path.is_file() and observed, "Management unit is not installed and loaded: " + name)
         if observed:
             require(Path(observed) == path and str(path) in previous, "Management name resolves to an unowned unit: " + name)
         if path.exists() or path.is_symlink():

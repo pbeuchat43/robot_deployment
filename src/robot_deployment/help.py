@@ -4,6 +4,9 @@ import argparse
 
 
 DETAILS = {
+    "web": ("Inspect or control browser access for the selected deployment.", "web status",
+        "Status checks HTTPS and the manager data visible to browsers. Start can bring up the manager. "
+        "Stop and restart disconnect browsers and leave workloads running. Startup settings are preserved."),
     "install": ("Build and select a verified release without starting applications.",
         "install --site /absolute/site.yaml --release-id release-a --stage-only",
         "Needs the admitted host, installed prerequisites, free disk space and access to exact sources. "
