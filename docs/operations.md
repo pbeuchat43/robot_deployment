@@ -114,7 +114,7 @@ retain their own SDK/build outputs. Source builds may take substantial time.
   --source-cache "$HOME/robot-source-cache" --stage-only
 ```
 
-Installation verifies exact Git selections and model hashes, builds both camera
+Installation verifies exact Git selections and model hashes, builds the selected camera
 SDKs and ROS components, exports the pinned COCO checkpoint using the detector's
 locked exporter, builds both target TensorRT engines, builds the runtime's native
 video dependencies, and validates the generated runtime profile. Component-owned
@@ -152,6 +152,56 @@ The selected layout is:
 Failed preflight attempts also have receipts under
 `${XDG_STATE_HOME:-~/.local/state}/robot_deployment/attempts/`. A successful build
 record explicitly says camera/viewer acceptance is `not_run`.
+
+### ZED 2i SDK and offline inputs
+
+From a private site with the ZED 2i selected, generate and review
+`lucid_conduct host setup --output /absolute/host-setup.sh`. The generated ZED
+rules grant the runtime account access to the enrolled video USB port and the
+selected sensor controller. Use sysfs to identify `2b03:f880` (video) and
+`2b03:f881` (sensor controller). Read the `serial` of each function and use
+the video function's device directory name as `zed_video_usb_port`. Review any
+existing ZED vendor rules to ensure they do not grant broader permissions.
+Changing the enrollment requires reviewing the prior account-owned ZED rule
+and installing its replacement during maintenance. Replug the selected unit
+after applying the reviewed host setup.
+
+Set `zed_resources` to a private directory available to the installer.
+Provide `settings/SN<SDK-serial>.conf` for the selected serial. For GPU depth
+include the optimized engine from the same SDK, CUDA, TensorRT and Jetson
+target under `resources/` with its original hidden filename. The source
+lock names the selected engine bundle. For experimental PVA include
+`resources/neural_depth_light_accel_5.13.model2`. Prepare these inputs during
+an authorized SDK maintenance session and preserve their original filenames.
+When experimental detection presets are enabled, also stage
+`resources/positional_tracking_2.3.model2` and any corresponding optimized
+GEN_3 engine files produced for this host. If `zed_onnx_models` selects
+individual models, the installer optimizes their pinned ONNX bytes on the
+target GPU at the same paths and cache shape used by the provider. This
+stage can take several minutes and opens no camera. The release inventories
+the generated engine files and verifies their copies before native launch.
+A matching SDK-generated optimized cache in the private `resources/`
+directory can be reused. Preserve its filename and use the same SDK, GPU,
+CUDA and TensorRT target. The SDK validates the engine while preparing
+the selected model.
+
+The normal installer verifies the digest of the JetPack 7.2.1 SDK 5.6.0
+installer, extracts it privately and hashes the staged models, per-unit
+calibration and selected optimized engine. The release records its selected
+depth mode, processor, rates, depth fill and stabilization settings.
+A ZED-only site specifies only `camera_profiles.zed` and uses the pinned
+nlohmann/json header for recording. A mixed site also builds the declared
+DepthAI and librealsense dependencies.
+Runtime uses a release-specific SDK resource directory so logs and incidental
+timing-cache updates do not change the recorded installation. The staged
+assets and their session copies must pass hash checks at preparation.
+The ZED perception unit also uses that directory as its explicit `HOME`
+under the runtime supervisor's isolated environment.
+Installation and launch check the scoped video and metadata nodes and USB
+controller. Hidraw presence is a diagnostic. If the SDK cannot reopen after
+Stop, inspect the selected controller binding and replug that camera before
+requesting a new run. The installation and startup checks leave camera
+opening to the camera component.
 
 ## Management and commands
 

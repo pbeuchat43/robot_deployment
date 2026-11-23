@@ -9,7 +9,7 @@ import sys
 import time
 
 from .artifacts import acquire_git, download
-from .configuration import encoded, file_digest, require, within
+from .configuration import CAMERA_SDK, encoded, file_digest, require, within
 from .records import write_json
 from .output import progress
 
@@ -55,10 +55,36 @@ def sdk(name, source, release, command):
     command(["bash", source / "tools" / script, release / "sdk" / name])
 
 
-def ros_environment(release):
-    return dict(HOME=str(Path.home()), PATH="/usr/local/cuda-13.2/bin:/usr/bin:/bin",
-        LD_LIBRARY_PATH=":".join(str(release / "sdk" / name / "lib") for name in ("depthai", "realsense")),
+def json_header(graph, release, cache):
+    pin = graph["sources"]["dependencies"]["nlohmann_json"]
+    header = download(pin["url"], pin["sha256"], cache)
+    destination = release / "sdk/json/include/nlohmann/json.hpp"
+    destination.parent.mkdir(parents=True)
+    shutil.copyfile(header, destination)
+
+
+def ros_environment(release, *, families=("oak", "d455")):
+    prefixes = [name for family, name in CAMERA_SDK.items() if family in families]
+    environment = dict(HOME=str(Path.home()), PATH="/usr/local/cuda-13.2/bin:/usr/bin:/bin",
+        LD_LIBRARY_PATH=":".join(str(release / "sdk" / name / "lib") for name in prefixes),
         LANG="C.UTF-8", CMAKE_BUILD_PARALLEL_LEVEL="2")
+    if "zed" in families:
+        environment["ZED_DIR"] = str(release / "sdk/zed")
+    return environment
+
+
+def ros_cmake_args(release, *, families=("oak", "d455")):
+    prefixes = [name for family, name in CAMERA_SDK.items() if family in families]
+    json_prefix = "depthai" if "oak" in families else "json"
+    argv = ["-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=OFF",
+            "-DCMAKE_PREFIX_PATH=" + ";".join(str(release / "sdk" / name) for name in prefixes),
+            "-DCUDAToolkit_ROOT=/usr/local/cuda-13.2",
+            "-DNLOHMANN_JSON_INCLUDE_DIR=" + str(release / "sdk" / json_prefix / "include")]
+    for family, option in (("oak", "OAK"), ("d455", "REALSENSE"), ("zed", "ZED")):
+        argv.append(f"-DRGBD_CAMERA_ENABLE_{option}=" + ("ON" if family in families else "OFF"))
+    if "zed" in families:
+        argv.append("-DZED_DIR=" + str(release / "sdk/zed"))
+    return argv
 
 
 def with_ros(argv, *, setup=None):
@@ -76,7 +102,7 @@ def ros_source(name, checkout):
     return checkout / {"robot_runtime": "ros/robot_runtime_recording", "visual_odometry": "visual_odometry_interfaces"}.get(name, "")
 
 
-def ros_build(selected, release, command):
+def ros_build(selected, release, command, *, families=("oak", "d455")):
     workspace = release / "ros"
     (workspace / "src").mkdir(parents=True)
     for name in ros_packages(selected):
@@ -85,12 +111,9 @@ def ros_build(selected, release, command):
         require(package.is_dir(), "Missing pinned ROS package: " + str(package))
         link_name = {"robot_runtime": "robot_runtime_recording", "visual_odometry": "visual_odometry_interfaces"}.get(name, name)
         (workspace / "src" / link_name).symlink_to(package, target_is_directory=True)
-    prefixes = ";".join(str(release / "sdk" / name) for name in ("depthai", "realsense"))
     argv = ["colcon", "build", "--merge-install", "--executor", "sequential", "--cmake-args",
-            "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=OFF", "-DRGBD_CAMERA_ENABLE_REALSENSE=ON",
-            "-DCMAKE_PREFIX_PATH=" + prefixes, "-DCUDAToolkit_ROOT=/usr/local/cuda-13.2",
-            "-DNLOHMANN_JSON_INCLUDE_DIR=" + str(release / "sdk/depthai/include")]
-    command(with_ros(argv), cwd=workspace, env=ros_environment(release))
+            *ros_cmake_args(release, families=families)]
+    command(with_ros(argv), cwd=workspace, env=ros_environment(release, families=families))
 
 
 def python_environment(graph, selected, release, deployment_wheel, command):
@@ -154,14 +177,14 @@ def model_inputs(graph, selected, release, cache, command):
         checkpoint_sha256=file_digest(checkpoint), exported_profile_sha256=file_digest(directory / "coco-profile.json")))
 
 
-def engines(release, command):
+def engines(release, command, *, families=("oak", "d455")):
     for name in ("cones", "coco"):
         destination = release / "models" / name
         destination.mkdir(parents=True)
         shutil.copyfile(release / "model-inputs" / (name + "-profile.json"), destination / "profile.json")
         command(with_ros(["ros2", "run", "rgbd_object_detector", "build_engine",
             release / "model-inputs" / (name + ".onnx"), destination / "model.engine", destination / "profile.json"],
-            setup=release / "ros/install/setup.bash"), env=ros_environment(release))
+            setup=release / "ros/install/setup.bash"), env=ros_environment(release, families=families))
 
 
 def native(selected, release, cache, command):

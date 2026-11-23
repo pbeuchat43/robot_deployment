@@ -20,14 +20,44 @@ unknown keys, duplicate YAML keys, aliases and unsupported versions are rejected
   It contains account, paths, credential references, networking and allowed
   choices. It cannot override component revisions or individual engine paths.
 
-The composition provides eight camera/model modes, including camera-only modes,
-both individual overlays and the combined overlay. The selected site camera determines the default mode;
+The OAK-D and D455 configurations provide eight camera/model modes, including
+camera-only modes, both individual overlays and the combined overlay.
+The selected site camera determines the default mode;
 both models are enabled by default. A missing camera device ID requests exactly
 one compatible device from the chosen provider. Ambiguity remains a provider
 error; enumeration order is never a selector. An explicit session identity can
 be declared under `hardware.front_camera.device_ids`, keyed by variant. An OAK
 identity does not constrain D455 mode. Serial observations never update this file.
 Camera replacement requires a new perception run; reconnect is not automatic.
+
+Select `hardware.front_camera.variant: zed_2i` to build the optional SDK and
+admit ZED modes. Keep the OAK-D and D455 profile entries for a mixed site or
+declare only the `zed` entry in `camera_profiles` for a dedicated ZED site.
+Only declared, compatible camera families appear in the catalog and have
+their SDK built. Set the quoted decimal
+`device_ids.zed_2i` serial, `zed_video_usb_serial`, `zed_video_usb_port`, and
+`zed_resources` in the private site. The SDK serial identifies the sensor
+controller. The video USB function has a separate serial that can be generic,
+so deployment also uses the enrolled SuperSpeed port. A ZED camera replacement
+or port change requires a new release with matching offline assets and permissions.
+
+Profiles declare the outputs and timestamp events admitted together. The ZED
+profiles supply rectified-left colour and registered depth at 1280×720 and
+30 Hz. ZED has camera-only and Lucid cone, COCO 80 and dual-model modes.
+`camera_profiles.zed` defaults to `zed-720p30-neural-gpu`.
+`zed-720p30-neural-light-gpu` selects the alternative GPU model. The
+`zed-720p30-neural-light-pva-experimental` and
+`zed-720p60-neural-gpu-capped30-experimental` choices are for experiments.
+The installed ZED modes offer Odometry Off because the SDK image event does
+not establish the eye exposure midpoints required for public VO/VIO.
+
+`zed_detection_presets: true` adds experimental tracking to the catalog.
+Lucid + ZED tracking runs the same Lucid model(s), then exchanges exact-grab
+boxes with the one camera owner. Set `zed_onnx_models` to opt in to individual
+models for ZED ONNX + tracking. It runs one model inside the SDK and publishes
+tracks. Its run offers the RGB viewer and RGB/depth
+recording, with no common detection stream or annotated recording.
+Tracking status exposes whether internal SDK positional processing is active.
 
 The startup-only camera `timestamp_policy` defaults to `recover`: inadmissible
 SDK clock estimates are dropped and counted, while mapping discontinuities hold

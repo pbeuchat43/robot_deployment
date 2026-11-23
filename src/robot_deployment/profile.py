@@ -4,14 +4,16 @@
 import json
 from pathlib import Path
 
-from .configuration import load, structure_identity, VARIANTS
-from .odometry import modes as admitted_modes, docker_recipe
+from .configuration import CAMERA_LABELS, CAMERA_SDK, VARIANTS, camera_families, load, structure_identity
+from .odometry import docker_recipe, model_names, modes as admitted_modes
 
 
 def build_profile(graph, site_path, release, output):
     """Derive all artifact paths from one release; never probe devices or use IPC."""
     release, output = Path(release).resolve(), Path(output).resolve()
     source = graph["site"]
+    families = camera_families(graph)
+    sdk_names = [name for family, name in CAMERA_SDK.items() if family in families]
     data = Path(source["storage"]["data_root"])
     site = dict(robot_id=source["robot_id"], runtime_namespace=source["runtime_namespace"],
         workdir=str(data / "work"), native_prefix=str(release / "av-native"),
@@ -19,7 +21,7 @@ def build_profile(graph, site_path, release, output):
         ros_setup=str(release / "ros/install/setup.bash"), runtime_python=str(release / "venv/bin/python"),
         state=str(data / "runtime"), media_host=source["network"]["media_address"],
         media_udp_port=source["network"]["media_udp_port"],
-        sdk_library_paths=[str(release / "sdk" / name / "lib") for name in ("depthai", "realsense")])
+        sdk_library_paths=[str(release / "sdk" / name / "lib") for name in sdk_names])
     work = Path(site["workdir"])
     native = Path(site["native_prefix"])
     wrapper = str(graph["root"] / "tools/with_ros.sh")
@@ -29,27 +31,47 @@ def build_profile(graph, site_path, release, output):
         RMW_IMPLEMENTATION="rmw_fastrtps_cpp", ROS_LOG_DIR=str(work / "ros-log"),
         FASTRTPS_DEFAULT_PROFILES_FILE=str(release / "ros/install/share/rgbd_camera/fastdds_local_frames.xml"),
         LD_LIBRARY_PATH=":".join(site.get("sdk_library_paths", [])))
+    if "zed" in families:
+        from .zed import session_prefix
+        environment["ZED_DIR"] = str(session_prefix(release))
+    perception_environment = dict(environment)
+    if "zed" in families:
+        # Runtime clears inherited variables. SDK 5.6.0 needs a HOME during
+        # live initialization even with explicit settings and resource paths.
+        perception_environment["HOME"] = environment["ZED_DIR"]
+    admitted = admitted_modes(graph)
+    has_odometry = any(odometry != "off" for _, _, odometry, _ in admitted.values())
+    has_zed_presets = any(detection != "off" for _, _, _, detection in admitted.values())
+    model_labels = {"camera": "Camera only", "cones": "Cones", "coco": "COCO 80", "both": "Cones + COCO 80"}
+    preset_labels = {"off": "Lucid detection", "lucid_tracking": "Lucid + ZED tracking (experimental)",
+                     "zed_onnx": "ZED ONNX + tracking (experimental)"}
     modes = []
-    for identity, (camera, model, odometry) in admitted_modes(graph).items():
+    for identity, (camera, model, odometry, detection) in admitted.items():
         camera_profile = source["camera_profiles"][camera]
-        label = {"d455": "D455", "oak": "OAK-D"}[camera]
-        model_label = {"camera": "Camera only", "cones": "Cones", "coco": "COCO 80", "both": "Cones + COCO 80"}[model]
+        label = CAMERA_LABELS[camera]
+        model_label = model_labels[model]
         selections = dict(camera=camera, model=model)
-        if source["visual_odometry"]["enabled"]:
+        if has_odometry:
             selections["odometry"] = odometry
-        entry = dict(id=identity, label=f"{label} / {model_label} / {camera_profile}" + (" / " + odometry.upper() if odometry != "off" else ""),
+        if has_zed_presets:
+            selections["detection"] = detection
+        detail = camera_profile if detection == "off" else preset_labels[detection]
+        entry = dict(id=identity, label=f"{label} / {model_label} / {detail}" + (" / " + odometry.upper() if odometry != "off" else ""),
                      selections=selections, argv=["/bin/bash", wrapper, site["runtime_python"], "-m", "robot_deployment.launch"])
         if odometry != "off" and source["visual_odometry"]["backend"] == "docker":
             entry["docker"] = docker_recipe(graph, release, environment)
         modes.append(entry)
-    default_mode = VARIANTS[source["hardware"]["front_camera"]["variant"]] + "-both"
+    default_camera = VARIANTS[source["hardware"]["front_camera"]["variant"]]
+    default_mode = default_camera + ("-both" if default_camera + "-both" in admitted else "-camera")
     selected = next(mode for mode in modes if mode["id"] == default_mode)
     perception = dict(id="perception", label="RGB-D perception", argv=selected["argv"],
         launch_modes=modes, default_launch_mode=default_mode,
-        launch_selections=[dict(id="camera", label="Camera", choices=[dict(id="d455", label="D455"), dict(id="oak", label="OAK-D")]),
-            dict(id="model", label="Models", choices=[dict(id="camera", label="Camera only"), dict(id="cones", label="Cones"), dict(id="coco", label="COCO 80"),
-                dict(id="both", label="Cones + COCO 80")])],
-        working_directory=str(work), environment=environment, stop=dict(signal="SIGINT", timeout_seconds=20), public_logs=True,
+        launch_selections=[dict(id="camera", label="Camera", choices=[
+            dict(id=camera, label=CAMERA_LABELS[camera]) for camera in families]),
+            dict(id="model", label="Models", choices=[
+                dict(id=model, label=label) for model, label in model_labels.items()
+                if any(mode["selections"]["model"] == model for mode in modes)])],
+        working_directory=str(work), environment=perception_environment, stop=dict(signal="SIGINT", timeout_seconds=20), public_logs=True,
         preparation=dict(argv=[site["runtime_python"], "-m", "robot_deployment.preparation",
             "--site", str(Path(site_path).resolve()), "--definitions", str(graph["root"]),
             "--release", str(release), "--expected-structure", structure_identity(graph)], timeout_seconds=5))
@@ -60,9 +82,14 @@ def build_profile(graph, site_path, release, output):
         working_directory=str(work), environment=video_environment,
         stop=dict(signal="SIGINT", timeout_seconds=15), public_logs=True)
     topics = []
-    if source["visual_odometry"]["enabled"]:
+    if has_odometry:
         perception["launch_selections"].append(dict(id="odometry", label="Odometry", choices=[
-            dict(id="off", label="Off"), dict(id="vo", label="VO"), dict(id="vio", label="VIO")]))
+            dict(id=mode, label=label) for mode, label in (("off", "Off"), ("vo", "VO"), ("vio", "VIO"))
+            if any(value["selections"]["odometry"] == mode for value in modes)]))
+    if has_zed_presets:
+        perception["launch_selections"].append(dict(id="detection", label="Detection preset", choices=[
+            dict(id=mode, label=label) for mode, label in preset_labels.items()
+            if any(value["selections"]["detection"] == mode for value in modes)]))
     def status(identity, label, node, interface, fields, active_modes=None):
         topics.append(dict(id=identity, label=label, unit_id="perception", node=namespace + "/" + node,
             name=namespace + "/" + node + "/status", type=interface,
@@ -79,9 +106,13 @@ def build_profile(graph, site_path, release, output):
                ["state", "reason", "mode", "source_id", "camera_generation", "estimator_generation", "association_epoch",
                 "calibration_id", "configuration_id", "clock_domain", "observed_ns", "expires_after_ns",
                 "last_output_ns", "visual_support_known", "covariance_known", "estimates"], odometry_modes)
-    overlay_choices = [dict(id="rgb", label="Camera RGB", topic=namespace + "/camera/rgb/image_rect", active_modes=[mode["id"] for mode in modes])]
+    overlay_choices = [dict(id="rgb", label="Camera RGB", topic=namespace + "/camera/rgb/image_rect")]
+    lucid_models = {identity: [] if detection == "zed_onnx" else model_names(model)
+                    for identity, (_, model, _, detection) in admitted.items()}
     for model, label in (("cones", "Cones"), ("coco", "COCO 80")):
-        active_modes = [mode["id"] for mode in modes if mode["selections"]["model"] in (model, "both")]
+        active_modes = [identity for identity, models in lucid_models.items() if model in models]
+        if not active_modes:
+            continue
         node = "detector_" + model
         status(model, label + " inference", node, "rgbd_object_detector_interfaces/msg/Status",
             ["state", "detail", "model_id", "model_profile_sha256", "engine_sha256", "generation", "processed", "replaced",
@@ -90,11 +121,22 @@ def build_profile(graph, site_path, release, output):
             ["overlay_enabled", "overlay_state", "overlay_detail", "overlay_processing", "overlay_pending", "overlay_rendered",
              "overlay_replaced", "overlay_stale", "overlay_superseded", "overlay_no_consumers", "overlay_failures", "overlay_last_render_ns"], active_modes)
         overlay_choices.append(dict(id=model, label=label, topic=namespace + "/" + node + "/overlay/image", active_modes=active_modes))
-    dual_modes = [mode["id"] for mode in modes if mode["selections"]["model"] == "both"]
-    status("combined_overlay", "Combined presentation", "combined_overlay", "rgbd_object_detector_interfaces/msg/CombinedOverlayStatus",
-        ["state", "detail", "generation", "matched", "rendered", "rejected", "expired", "evicted",
-         "replaced", "superseded", "no_consumers", "failures", "retained", "pending", "processing", "last_render_ns"], dual_modes)
-    overlay_choices.append(dict(id="combined", label="Combined", topic=namespace + "/combined_overlay/overlay/image", active_modes=dual_modes))
+        track_modes = [identity for identity, (_, selection, _, detection) in admitted.items()
+                       if detection != "off" and model in model_names(selection)]
+        if track_modes:
+            topics.append(dict(id=model + "_tracks", label=label + " ZED tracking", unit_id="perception",
+                node=namespace + "/camera", name=f"{namespace}/camera/{model}/tracks",
+                type="rgbd_object_detector_interfaces/msg/ObjectTracks",
+                qos=dict(reliability="best_effort", durability="volatile", depth=1),
+                max_rate_hz=2, stale_after_seconds=1, max_serialized_bytes=65536, max_json_bytes=8192,
+                fields=["state", "detail", "published_ns", "source_mode", "sdk_tracking_ready", "positional_processing"],
+                active_modes=track_modes))
+    dual_modes = [identity for identity, models in lucid_models.items() if len(models) == 2]
+    if dual_modes:
+        status("combined_overlay", "Combined presentation", "combined_overlay", "rgbd_object_detector_interfaces/msg/CombinedOverlayStatus",
+            ["state", "detail", "generation", "matched", "rendered", "rejected", "expired", "evicted",
+             "replaced", "superseded", "no_consumers", "failures", "retained", "pending", "processing", "last_render_ns"], dual_modes)
+        overlay_choices.append(dict(id="combined", label="Combined", topic=namespace + "/combined_overlay/overlay/image", active_modes=dual_modes))
     video_config = graph["composition"]["units"]["video"]
     video_settings = dict(width=640, height=480, fps=video_config["maximum_fps"], mode="fixed", bitrate=2500000, min_bitrate=250000, max_bitrate=2500000, keyframe_interval=1.0)
     profile = dict(schema_version=1, robot_id=site["robot_id"], namespace=site["runtime_namespace"], units=[perception, video],
@@ -113,8 +155,7 @@ def build_profile(graph, site_path, release, output):
             preparation=perception["preparation"])
         profile["units"].append(recorder)
         profile["recording"] = dict(unit_id="recording", source_unit_id="perception", overlays_by_mode={
-            mode["id"]: (["cones","coco","combined"] if mode["selections"]["model"] == "both" else
-                         [] if mode["selections"]["model"] == "camera" else [mode["selections"]["model"]]) for mode in modes})
+            identity: models + (["combined"] if len(models) == 2 else []) for identity, models in lucid_models.items()})
     else:
         profile["units"].append(dict(id="recording", label="Event recording", available=False,
             unavailable_reason="Event recording currently requires the qualified hardware H.264 platform"))

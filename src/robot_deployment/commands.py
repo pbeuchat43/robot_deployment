@@ -61,8 +61,10 @@ def config(site_path=None, definitions=None, *, action, release=None, output=Non
         from .profile import render
         return dict(config_revision=render(resolve_site(site_path), release, output, root=graph["root"]), output=str(output))
     from .preparation import effective
-    for camera in ("oak", "d455"):
-        effective(graph, Path("/not-installed"), camera + "-both", check_artifacts=False)
+    from .odometry import modes
+    for mode, (_, _, odometry, _) in modes(graph).items():
+        if odometry == "off":
+            effective(graph, Path("/not-installed"), mode, check_artifacts=False)
     return dict(valid=True, composition=graph["composition"]["id"], platform=graph["platform"]["id"],
                 structure_sha256=structure_identity(graph), admitted_requests=requests)
 

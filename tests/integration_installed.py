@@ -14,6 +14,7 @@ import subprocess
 import sys
 
 from robot_deployment.configuration import load, require
+from robot_deployment.odometry import modes
 from robot_deployment.records import write_json
 from robot_deployment.services import active
 
@@ -86,12 +87,7 @@ def main(argv=None):
         catalog = cli("runtime", "catalog")
         assert {unit["unit_id"] for unit in catalog["units"]} == {"perception", "video", "recording"}
         perception = next(unit for unit in catalog["units"] if unit["unit_id"] == "perception")
-        expected_modes = set()
-        for camera in ("oak", "d455"):
-            stereo = site["camera_profiles"][camera] in graph["cameras"]["stereo_profiles"]
-            suffixes = ("", "-vo", "-vio") if site["visual_odometry"]["enabled"] and stereo else ("",)
-            expected_modes.update(camera + "-" + model + suffix
-                for model in ("camera", "cones", "coco", "both") for suffix in suffixes)
+        expected_modes = set(modes(graph))
         assert {mode["id"] for mode in perception["launch_modes"]} == expected_modes
         assert len(perception["launch_modes"]) == len(expected_modes)
         report["catalog_modes"] = len(expected_modes)

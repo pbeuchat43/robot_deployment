@@ -21,6 +21,41 @@ from robot_deployment.preparation import effective
 
 
 class LaunchTests(unittest.TestCase):
+    def test_zed_presets_launch_one_camera_and_only_the_selected_lucid_nodes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            root = definition_root()
+            site = Inputs().read(root / "config/site.example.yaml")
+            site["storage"] = dict(installation_root=str(work / "installation"), data_root=str(work / "data"))
+            site["ros"]["namespace"] = "zed_capture"
+            site["hardware"]["front_camera"] = dict(variant="zed_2i", device_ids={"zed_2i": "12345678"},
+                zed_video_usb_serial="OV580", zed_video_usb_port="2-1.3", zed_resources=str(work / "offline"),
+                zed_detection_presets=True, zed_onnx_models=["coco"])
+            site["camera_profiles"] = {"zed": "zed-720p30-neural-gpu"}
+            path = work / "site.json"
+            path.write_bytes(encoded(site))
+            graph = load(path, root)
+            cases = {"zed-camera": {"camera"}, "zed-both": {"camera", "detector_cones", "detector_coco", "combined_overlay"},
+                     "zed-cones-lucid-tracking": {"camera", "detector_cones"}, "zed-coco-onnx": {"camera"}}
+            context = LaunchContext()
+            for mode, expected in cases.items():
+                with self.subTest(mode=mode):
+                    snapshot = effective(graph, work / "release", mode, check_artifacts=False)
+                    manifest = dict(unit_id="perception", mode=mode, inputs=[])
+                    with (
+                        patch("robot_runtime.prepared.run_inputs",
+                              return_value=(manifest, {"effective": encoded(snapshot)})),
+                        patch("robot_deployment.zed.preflight", return_value=True) as preflight,
+                        patch("launch.LaunchService") as service,
+                        patch("launch_ros.actions.ComposableNodeContainer", wraps=ComposableNodeContainer) as container,
+                        contextlib.redirect_stdout(io.StringIO()),
+                    ):
+                        service.return_value.run.return_value = 0
+                        self.assertEqual(main(), 0)
+                    preflight.assert_called_once_with(serial="12345678", video_serial="OV580", video_port="2-1.3")
+                    nodes = container.call_args.kwargs["composable_node_descriptions"]
+                    self.assertEqual({perform_substitutions(context, node.node_name) for node in nodes}, expected)
+
     def test_all_modes_resolve_capture_detections_in_selected_namespace(self):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
@@ -54,7 +89,7 @@ class LaunchTests(unittest.TestCase):
                 installed = json.loads((artifact / 'manifest.json').read_text())
                 installed['backend'] = backend
                 (artifact / 'manifest.json').write_bytes(encoded(installed))
-                for mode, (camera, model, odometry) in choices.items():
+                for mode, (camera, model, odometry, _) in choices.items():
                     with self.subTest(mode=mode):
                         snapshot = effective(graph, release, mode, check_artifacts=False)
                         manifest = dict(unit_id="perception", mode=mode,

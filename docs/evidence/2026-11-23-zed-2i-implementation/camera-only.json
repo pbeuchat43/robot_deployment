@@ -1,0 +1,95 @@
+{
+  "host": "Jah",
+  "sdk": "5.6.0",
+  "comparison": "Independent live ROS observer in domain 229. Status counters include startup and are sampled asynchronously.",
+  "trials": [
+    {
+      "mode": "NEURAL",
+      "processor": "GPU",
+      "native_fps": 30,
+      "duration_s": 36.234831,
+      "frames": 1083,
+      "delivery_hz": 29.86077125625341,
+      "external_native_sequence_gaps": 5,
+      "age_ms": {
+        "p50": 73.185042,
+        "p95": 74.469511,
+        "p99": 75.139228
+      },
+      "depth": {
+        "valid_fraction": 0.7880088975694445,
+        "median_nonzero_m": 0.465
+      },
+      "admitted": 1085,
+      "rejected": 0,
+      "status_detail": "zed_native_hz=30 compute_cap_hz=30 unmatched_metadata=2 overwritten=0 sdk_dropped=29 native_observed_without_grab=0 native_missing_metadata=0 pts_wraps=1",
+      "clock_discontinuities": 0
+    },
+    {
+      "mode": "NEURAL_LIGHT",
+      "processor": "GPU",
+      "native_fps": 30,
+      "duration_s": 36.201578,
+      "frames": 1082,
+      "delivery_hz": 29.860576795851276,
+      "external_native_sequence_gaps": 5,
+      "age_ms": {
+        "p50": 60.844396,
+        "p95": 62.171242,
+        "p99": 63.094466
+      },
+      "depth": {
+        "valid_fraction": 0.7118956163194444,
+        "median_nonzero_m": 0.492
+      },
+      "admitted": 1081,
+      "rejected": 0,
+      "status_detail": "zed_native_hz=30 compute_cap_hz=30 unmatched_metadata=2 overwritten=0 sdk_dropped=21 native_observed_without_grab=0 native_missing_metadata=0 pts_wraps=1",
+      "clock_discontinuities": 0
+    },
+    {
+      "mode": "NEURAL",
+      "processor": "GPU",
+      "native_fps": 60,
+      "duration_s": 36.184831,
+      "frames": 1080,
+      "delivery_hz": 29.81912503612356,
+      "external_native_sequence_gaps": 1112,
+      "age_ms": {
+        "p50": 68.124087,
+        "p95": 76.85742,
+        "p99": 78.39467
+      },
+      "depth": {
+        "valid_fraction": 0.7867024739583334,
+        "median_nonzero_m": 0.45
+      },
+      "admitted": 1081,
+      "rejected": 0,
+      "status_detail": "zed_native_hz=60 compute_cap_hz=30 unmatched_metadata=1 overwritten=0 sdk_dropped=1148 native_observed_without_grab=1065 native_missing_metadata=40 pts_wraps=1 cadence_disagreements=20",
+      "clock_discontinuities": 0
+    },
+    {
+      "mode": "NEURAL_LIGHT",
+      "processor": "PVA",
+      "native_fps": 30,
+      "duration_s": 36.201383,
+      "frames": 726,
+      "delivery_hz": 20.026859194854516,
+      "external_native_sequence_gaps": 361,
+      "age_ms": {
+        "p50": 113.210903,
+        "p95": 129.532444,
+        "p99": 130.317729
+      },
+      "depth": {
+        "valid_fraction": 0.6822960069444445,
+        "median_nonzero_m": 0.507
+      },
+      "admitted": 726,
+      "rejected": 0,
+      "status_detail": "zed_native_hz=30 compute_cap_hz=30 unmatched_metadata=2 overwritten=0 sdk_dropped=405 native_observed_without_grab=358 native_missing_metadata=0 pts_wraps=1 cadence_disagreements=0",
+      "clock_discontinuities": 0
+    }
+  ]
+}

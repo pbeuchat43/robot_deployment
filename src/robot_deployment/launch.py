@@ -14,6 +14,10 @@ def main():
     require(snapshot["schema_version"] == 1 and manifest["unit_id"] == "perception", "Invalid perception snapshot")
     camera = snapshot["nodes"]["camera"]
     selected = snapshot["selected_models"]
+    hidraw_present = None
+    if camera["backend"] == "zed":
+        from .zed import preflight
+        hidraw_present = preflight(**snapshot["zed_usb"])
     # No mutable site, composition or student file is read here.
     from launch import LaunchDescription, LaunchService
     from launch.actions import ExecuteProcess, RegisterEventHandler, EmitEvent
@@ -51,7 +55,8 @@ def main():
         transforms.append(Node(package="tf2_ros", executable="static_transform_publisher", name=name,
             namespace=namespace, arguments=arguments, output="screen"))
     print(json.dumps(dict(event="prepared_launch", run_id=os.environ.get("ROBOT_RUNTIME_RUN"),
-        mode=manifest["mode"], source_hashes=snapshot["provenance"]["sources"])), flush=True)
+        mode=manifest["mode"], source_hashes=snapshot["provenance"]["sources"],
+        zed_sensor_hidraw_present=hidraw_present)), flush=True)
     service = LaunchService()
     actions = [*transforms, container]
     required = [container]

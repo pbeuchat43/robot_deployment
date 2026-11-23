@@ -105,7 +105,10 @@ class ConfigurationTests(unittest.TestCase):
         self.assertTrue(revision)
         unit = next(unit for unit in checked["units"] if unit["id"] == "perception")
         modes = unit["launch_modes"]
-        self.assertEqual(len(modes), 8)
+        self.assertCountEqual((mode["id"] for mode in modes), (
+            "oak-camera", "oak-cones", "oak-coco", "oak-both",
+            "d455-camera", "d455-cones", "d455-coco", "d455-both",
+        ))
         for mode in modes:
             value = effective(self.graph(), self.work / "release", mode["id"], check_artifacts=False)
             self.assertEqual(value["nodes"]["camera"]["device_id"], "")
@@ -125,6 +128,87 @@ class ConfigurationTests(unittest.TestCase):
         d455 = effective(self.graph(), self.work, "d455-cones", check_artifacts=False)
         self.assertEqual(oak["nodes"]["camera"]["device_id"], "selected-camera")
         self.assertEqual(d455["nodes"]["camera"]["device_id"], "")
+
+    def select_zed(self, *, tracking=False):
+        self.site["hardware"]["front_camera"].update(variant="zed_2i", device_ids={"zed_2i": "12345678"},
+            zed_video_usb_serial="OV580", zed_video_usb_port="2-1.3",
+            zed_resources=str(self.work / "offline"), zed_detection_presets=tracking,
+            zed_onnx_models=["cones", "coco"] if tracking else [])
+        self.save()
+
+    def test_zed_catalog_preparation_and_replacement_boundary(self):
+        self.select_zed()
+        release = self.work / "release"
+        graph = self.graph()
+        profile, _ = validate(build_profile(graph, self.path, release, self.work / "runtime.json"), check_paths=False)
+        unit = profile["units"][0]
+        self.assertEqual(unit["default_launch_mode"], "zed-both")
+        self.assertEqual(len(unit["launch_modes"]), 12)
+        self.assertEqual(unit["environment"]["ZED_DIR"], str(release / "build/zed-session"))
+        self.assertEqual(unit["environment"]["HOME"], unit["environment"]["ZED_DIR"])
+        self.assertNotIn("HOME", next(item for item in profile["units"] if item["id"] == "recording")["environment"])
+        self.assertIn(str(release / "sdk/zed/lib"), unit["environment"]["LD_LIBRARY_PATH"].split(":"))
+        self.assertEqual(profile["recording"]["overlays_by_mode"]["zed-both"], ["cones", "coco", "combined"])
+        source = effective(graph, release, "zed-both", check_artifacts=False)
+        self.assertIsNone(source["odometry"])
+        camera = source["nodes"]["camera"]
+        self.assertEqual((camera["backend"], camera["device_id"]), ("zed", "12345678"))
+        self.assertEqual((camera["width"], camera["height"], camera["fps"]), (1280, 720, 30.0))
+        self.assertEqual((camera["zed_depth_mode"], camera["zed_depth_device"], camera["zed_capture_fps"]), ("NEURAL", "GPU", 30))
+        self.assertNotIn("outputs", camera)
+        self.assertNotIn("timestamp_events", camera)
+        with self.assertRaisesRegex(ConfigurationError, "unsupported perception mode"):
+            effective(graph, release, "zed-both-vio", check_artifacts=False)
+        with self.assertRaisesRegex(ConfigurationError, "Install the selected ZED SDK"):
+            effective(graph, release, "zed-camera")
+        identity = structure_identity(graph)
+        self.site["hardware"]["front_camera"]["device_ids"]["zed_2i"] = "87654321"
+        self.save()
+        self.assertNotEqual(structure_identity(self.graph()), identity)
+        self.site["hardware"]["front_camera"]["device_ids"]["zed_2i"] = "not-numeric"
+        self.save()
+        with self.assertRaisesRegex(ConfigurationError, "decimal SDK serial"):
+            self.graph()
+
+    def test_experimental_zed_presets_select_truthful_outputs(self):
+        self.select_zed(tracking=True)
+        release = self.work / "release"
+        graph = self.graph()
+        profile, _ = validate(build_profile(graph, self.path, release, self.work / "runtime.json"), check_paths=False)
+        modes = {mode["id"]: mode for mode in profile["units"][0]["launch_modes"]}
+        self.assertEqual(len(modes), 17)
+        self.assertEqual(modes["zed-coco-onnx"]["selections"]["detection"], "zed_onnx")
+        self.assertNotIn("zed-both-onnx", modes)
+        native = effective(graph, release, "zed-coco-onnx", check_artifacts=False)
+        self.assertEqual(native["selected_models"], [])
+        self.assertEqual(native["nodes"]["camera"]["zed_detection_model_paths"], [str(release / "build/zed-session/onnx/coco.onnx")])
+        self.assertNotIn("zed_detection_box_topics", native["nodes"]["camera"])
+        self.assertEqual(profile["recording"]["overlays_by_mode"]["zed-coco-onnx"], [])
+        external = effective(graph, release, "zed-both-lucid-tracking", check_artifacts=False)
+        self.assertEqual(external["selected_models"], ["cones", "coco"])
+        camera = external["nodes"]["camera"]
+        self.assertEqual(camera["zed_detection_box_topics"],
+                         ["/perception/detector_cones/capture_detections", "/perception/detector_coco/capture_detections"])
+        self.assertEqual(camera["zed_detection_track_topics"],
+                         ["/perception/camera/cones/tracks", "/perception/camera/coco/tracks"])
+        self.assertNotIn("zed_detection_model_paths", camera)
+
+    def test_zed_dedicated_site_excludes_legacy_modes_and_sdk_paths(self):
+        self.select_zed()
+        self.site["camera_profiles"] = {"zed": "zed-720p30-neural-light-gpu"}
+        self.save()
+        release = self.work / "release"
+        graph = self.graph()
+        profile, _ = validate(build_profile(graph, self.path, release, self.work / "runtime.json"), check_paths=False)
+        unit = profile["units"][0]
+        self.assertEqual(len(unit["launch_modes"]), 4)
+        self.assertEqual(unit["environment"]["LD_LIBRARY_PATH"], str(release / "sdk/zed/lib"))
+        from robot_deployment.components import ros_cmake_args
+        args = ros_cmake_args(release, families=("zed",))
+        self.assertIn("-DRGBD_CAMERA_ENABLE_OAK=OFF", args)
+        self.assertIn("-DRGBD_CAMERA_ENABLE_REALSENSE=OFF", args)
+        self.assertIn("-DRGBD_CAMERA_ENABLE_ZED=ON", args)
+        self.assertIn(f"-DNLOHMANN_JSON_INCLUDE_DIR={release}/sdk/json/include", args)
 
     def test_grouped_final_parameters(self):
         self.site["camera_profiles"]["d455"] = "d455-60"

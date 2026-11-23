@@ -68,6 +68,8 @@ def admit(declared, observed):
 def package_plan(graph):
     observed = admit(graph["platform"], inspect())
     packages = list(PACKAGES)
+    if graph["site"]["hardware"]["front_camera"]["variant"] == "zed_2i":
+        packages.append("zstd")
     if graph["site"]["visual_odometry"]["enabled"]:
         if graph["site"]["visual_odometry"]["backend"] == "docker":
             # JetPack supplies the NVIDIA runtime. Validate daemon/GPU setup in

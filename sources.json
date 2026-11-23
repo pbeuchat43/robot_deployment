@@ -4,19 +4,19 @@
   "components": {
     "rgbd_camera": {
       "url": "https://github.com/pbeuchat43/rgbd_camera.git",
-      "commit": "d56b6aa21d15e1862902e9992f8f298dcf84b982",
+      "commit": "bce20b83ab6a970badc08b3f22f8ecb1d26497fc",
       "baseline_main": "0f26452e4e30e7fe68a0bbb1a0488c4eda33450d"
     },
     "rgbd_object_detector": {
       "url": "https://github.com/pbeuchat43/rgbd_object_detector.git",
-      "commit": "1a8583e0192263b278b645add57cb0dfed53025b",
+      "commit": "af5efc541b97e8c0fa8311e1e05c9cdae61c1fd1",
       "baseline_main": "b5a70986d1c210f4ef47cf3d3b2393b40de4dbd4",
       "baseline_commit": "b5a70986d1c210f4ef47cf3d3b2393b40de4dbd4",
       "historical_tested_implementation_commit": "db77e7ecd7824a31c9c176f0db2718cc49b5f31e"
     },
     "robot_runtime": {
       "url": "https://github.com/pbeuchat43/robot_runtime.git",
-      "commit": "efeb755cd6687ade4092e06d770763babdc44ffe",
+      "commit": "f8d6abcab9ce3eb709a130478aa892b843140d86",
       "baseline_main": "be1ed63d3ce870205513b0b37e97f2292d656bd6",
       "baseline_commit": "be1ed63d3ce870205513b0b37e97f2292d656bd6",
       "historical_tested_implementation_commit": "753ba241034371bcc93b7157ad7e63d03753aaf4"
@@ -35,6 +35,27 @@
       "version": "2.56.5",
       "commit": "38a41441971387197193ad3aeae3cefe6a11f2cb",
       "backend": "RSUSB"
+    },
+    "zed": {
+      "version": "5.6.0",
+      "l4t": "39.2.1",
+      "url": "https://download.stereolabs.com/zedsdk/5.6/l4t39.2/jetsons",
+      "installer_sha256": "2fdfb1f8f9ee0050869eebf97c6719a87590587d06e0647de7ec7eb25aadc511",
+      "models": {
+        "neural_depth_5.9.model2": "cd18c706534e7a16165cd294ce9e7588f1ee56b7754ecbf2540ae609cd2219a2",
+        "neural_depth_light_5.11.model2": "7cbcce385514e909144768b1ae8330a3c96dd423c22d67c850043dad269c2a78",
+        "neural_depth_light_accel_5.13.model2": "8cc95dc50e86fd86110094ee395e2a2aa55fa6e21e385fe2e187d5e0df959b01",
+        "positional_tracking_2.3.model2": "d005714face6bd6e49023216bd71418aa73ff8275874e2fe3a25d0244f3bbb21"
+      },
+      "engine_bundles": {
+        "NEURAL": ".neural_depth_5.8_bundle_f89592be.model2",
+        "NEURAL_LIGHT": ".neural_depth_light_5.3_bundle_06dd88e4.model2"
+      }
+    },
+    "nlohmann_json": {
+      "version": "3.11.3",
+      "url": "https://github.com/nlohmann/json/releases/download/v3.11.3/json.hpp",
+      "sha256": "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6"
     },
     "vision_msgs": {
       "url": "https://github.com/ros-perception/vision_msgs.git",

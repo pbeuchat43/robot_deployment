@@ -12,7 +12,7 @@ import uuid
 import zipfile
 
 from . import components
-from .configuration import load, parameters, structure_identity, encoded, digest, file_digest, identifier, require
+from .configuration import CAMERA_SDK, camera_families, load, parameters, structure_identity, encoded, digest, file_digest, identifier, require
 from .platform import package_plan
 from .preparation import effective
 from .profile import build_profile
@@ -24,6 +24,8 @@ def copy_definitions(graph, destination):
     destination.mkdir()
     files = {Path(item["path"]) for item in graph["inputs"].sources if Path(item["path"]).is_relative_to(graph["root"])}
     files.update(graph["root"] / path for path in ("tools/with_ros.sh", "config/requirements-runtime.lock", "config/requirements-build.lock"))
+    if graph["site"]["hardware"]["front_camera"].get("zed_onnx_models"):
+        files.add(graph["root"] / "tools/zed-optimize.cpp")
     for path in files:
         output = destination / path.relative_to(graph["root"])
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -113,6 +115,12 @@ def install(site_path, *, definitions=None, deployment_wheel=None, source_cache=
                 "Run installation from the bootstrap environment built with this deployment wheel")
         host = package_plan(graph)
         require(not host["missing"], "Install the generated host prerequisite plan before building: " + ", ".join(host["missing"]))
+        camera = graph["site"]["hardware"]["front_camera"]
+        families = camera_families(graph)
+        use_zed = "zed" in families
+        if use_zed:
+            from . import zed
+            hidraw_present = zed.preflight(camera["device_ids"]["zed_2i"], camera["zed_video_usb_serial"], camera["zed_video_usb_port"])
         root = claim(Path(graph["site"]["storage"]["installation_root"]), purpose="installation")
         data = Path(graph["site"]["storage"]["data_root"])
         records = claim(data / "deployment", purpose="records")
@@ -144,17 +152,30 @@ def install(site_path, *, definitions=None, deployment_wheel=None, source_cache=
                 require(file_digest(frozen_wheel) == selected_identity["deployment_wheel_sha256"], "Deployment wheel changed during preparation")
             attempt.stage("sources", ["sources.json", "host.json", "site.snapshot.json", "definitions", "bootstrap"], freeze_selection)
             graph = load(release / "site.snapshot.json", release / "definitions")
-            for name in ("depthai", "realsense"):
-                progress(dict(event="stage", stage="sdk-" + name))
-                attempt.stage("sdk-" + name, ["sdk/" + name],
-                    lambda name=name: components.sdk(name, selected["rgbd_camera"], release, command))
-            attempt.stage("ros", ["ros/install"], lambda: components.ros_build(selected, release, command))
+            for family in ("oak", "d455"):
+                if family in families:
+                    name = CAMERA_SDK[family]
+                    progress(dict(event="stage", stage="sdk-" + name))
+                    attempt.stage("sdk-" + name, ["sdk/" + name],
+                        lambda name=name: components.sdk(name, selected["rgbd_camera"], release, command))
+            if "oak" not in families:
+                attempt.stage("json-header", ["sdk/json"],
+                    lambda: components.json_header(graph, release, root / "cache/downloads"))
+            if use_zed:
+                progress(dict(event="stage", stage="sdk-zed"))
+                attempt.stage("sdk-zed", ["sdk/zed"],
+                    lambda: zed.stage(graph, release, root / "cache/downloads", command))
+                zed.seed_session(release, zed.verify_artifacts(graph, release, check_session=False))
+            attempt.stage("ros", ["ros/install"], lambda: components.ros_build(selected, release, command, families=families))
             attempt.stage("python", ["venv", "wheels"], lambda: components.python_environment(graph, selected, release, frozen_wheel, command))
             if graph["composition"].get("firmware"):
                 from .firmware import provision
                 attempt.stage("firmware-tools", ["firmware"], lambda: provision(graph, release, root / "cache/git", command, source_cache=source_cache))
             attempt.stage("model-inputs", ["model-inputs"], lambda: components.model_inputs(graph, selected, release, root / "cache/downloads", command))
-            attempt.stage("engines", ["models"], lambda: components.engines(release, command))
+            if use_zed and camera["zed_onnx_models"]:
+                attempt.stage("zed-native-onnx", ["zed-native"], lambda: zed.optimize_native(graph, release, command))
+                zed.seed_native_optimization(graph, release)
+            attempt.stage("engines", ["models"], lambda: components.engines(release, command, families=families))
             attempt.stage("native-video", ["av-native"], lambda: components.native(selected, release, root / "cache/downloads", command))
             if graph["site"]["visual_odometry"]["enabled"]:
                 attempt.stage("visual-odometry", ["visual-odometry"], lambda: components.odometry(graph, selected, release, root / "cache/downloads", command))
@@ -164,6 +185,8 @@ def install(site_path, *, definitions=None, deployment_wheel=None, source_cache=
             attempt.value.pop("selected", None)  # Live selection belongs to selection.json/events.
             attempt.value.update(result="succeeded", completed_at=time.time(), state_schema=1,
                                  camera_and_viewer_acceptance="not_run")
+            if use_zed:
+                attempt.value["zed_preflight"] = dict(sensor_hidraw_present=hidraw_present)
             attempt.save()
         if not stage_only:
             from .maintenance import activate

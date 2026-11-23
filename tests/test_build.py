@@ -12,6 +12,11 @@ from robot_deployment.components import ros_build
 from robot_deployment.configuration import ConfigurationError
 
 
+CAMERA_SELECTION = dict(front_camera=dict(variant="oak_d_rvc2"))
+CAMERA_PROFILES = dict(oak="oak-30", d455="d455-30")
+COMPOSITION_CAMERA = dict(front_camera=dict(allowed_variants=["oak_d_rvc2", "realsense_d455"]))
+
+
 class BuildTests(unittest.TestCase):
     def test_system_rebuild_includes_native_recorder_from_verified_runtime(self):
         for vehicle, odometry in product((False, True), repeat=2):
@@ -36,8 +41,9 @@ class BuildTests(unittest.TestCase):
                     if name == 'visual_odometry':
                         (checkout / 'visual_odometry_interfaces').mkdir()
                 units = dict(vehicle=dict(source=selections["rc_car_interface"])) if vehicle else {}
-                graph = dict(site=dict(storage=dict(installation_root=str(installation), data_root=str(root / "data"))),
-                             composition=dict(units=units),
+                graph = dict(site=dict(storage=dict(installation_root=str(installation), data_root=str(root / "data")),
+                                       hardware=CAMERA_SELECTION, camera_profiles=CAMERA_PROFILES),
+                             composition=dict(units=units, hardware=COMPOSITION_CAMERA),
                              sources=dict(components={name: selections[name] for name in names if name not in ('vision_msgs', 'rc_car_interface')},
                                           dependencies=dict(vision_msgs=selections["vision_msgs"])))
                 with patch("robot_deployment.build.graph_for", return_value=graph), \
@@ -121,7 +127,9 @@ class BuildTests(unittest.TestCase):
                 setup = installation / "releases" / release / "ros/install/setup.bash"
                 setup.parent.mkdir(parents=True)
                 setup.write_text("# fixture")
-            graph = dict(site=dict(storage=dict(installation_root=str(installation)), workspaces=dict(student=str(student))))
+            graph = dict(site=dict(storage=dict(installation_root=str(installation)), workspaces=dict(student=str(student)),
+                                   hardware=CAMERA_SELECTION, camera_profiles=CAMERA_PROFILES),
+                         composition=dict(hardware=COMPOSITION_CAMERA))
             with patch("robot_deployment.build.graph_for", return_value=graph), \
                     patch("robot_deployment.build.current", return_value="first") as selected, \
                     patch("robot_deployment.build.subprocess.run") as command:

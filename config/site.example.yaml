@@ -20,7 +20,16 @@ hardware:
     variant: oak_d_rvc2
     # Usually absent: discover exactly one compatible camera at each Start.
     # device_ids: {oak_d_rvc2: EXACT_SESSION_ID}
+    # ZED opt-in: select variant zed_2i, then declare all four private inputs.
+    # device_ids: {zed_2i: '12345678'}
+    # zed_video_usb_serial: OV580
+    # zed_video_usb_port: 2-1.3
+    # zed_resources: /home/robot/private/zed
+    # zed_detection_presets: false
+    # zed_onnx_models: []  # Optional SDK optimization at install, e.g. [cones].
 camera_profiles: {oak: oak-720p30, d455: d455-720p30}
+# ZED defaults to zed-720p30-neural-gpu. Set camera_profiles.zed to change it.
+# For a site dedicated to ZED, set camera_profiles: {zed: zed-720p30-neural-gpu}.
 # Install VO/VIO capabilities during maintenance; every runtime default stays Off.
 # Select docker (default) or native here, then stage a new release.
 visual_odometry: {enabled: false, backend: docker}

@@ -4,15 +4,37 @@ import json
 from pathlib import Path
 import subprocess
 
-from .configuration import require, file_digest
+from .configuration import camera_families, camera_outputs, require, file_digest
+
+
+def model_names(selection):
+    if selection == "camera":
+        return []
+    return ["cones", "coco"] if selection == "both" else [selection]
 
 
 def modes(graph):
     enabled = graph['site']['visual_odometry']['enabled']
-    supported = graph['cameras'].get('stereo_profiles', [])
-    return {camera + '-' + model + ('' if mode == 'off' else '-' + mode): (camera, model, mode)
-            for camera in ('d455', 'oak') for model in ('camera', 'cones', 'coco', 'both')
-            for mode in (('off', 'vo', 'vio') if enabled and graph['site']['camera_profiles'][camera] in supported else ('off',))}
+    front_camera = graph['site']['hardware']['front_camera']
+    zed_presets = front_camera.get('zed_detection_presets', False)
+    result = {}
+    for camera in camera_families(graph):
+        outputs, events = camera_outputs(graph["cameras"], graph["site"]["camera_profiles"][camera])
+        models = ("camera", "cones", "coco", "both") if "aligned_depth" in outputs else ("camera",)
+        odometry = ["off"]
+        if enabled and {"raw_stereo", "rectified_stereo"} & outputs and "stereo_exposure_midpoint" in events:
+            odometry.append("vo")
+            if "combined_imu" in outputs and "imu_acquisition" in events:
+                odometry.append("vio")
+        for model in models:
+            for mode in odometry:
+                suffix = "" if mode == "off" else "-" + mode
+                result[f"{camera}-{model}{suffix}"] = (camera, model, mode, "off")
+            if camera == "zed" and zed_presets and model != "camera":
+                result[f"zed-{model}-lucid-tracking"] = (camera, model, "off", "lucid_tracking")
+                if model in front_camera["zed_onnx_models"]:
+                    result[f"zed-{model}-onnx"] = (camera, model, "off", "zed_onnx")
+    return result
 
 
 def artifact(graph, release, *, check_available=False):
@@ -39,13 +61,14 @@ def artifact(graph, release, *, check_available=False):
     return value, file_digest(path)
 
 
-def configure(graph, release, camera, mode, mount, *, check_available):
+def configure(graph, release, camera, profile, mode, mount, *, check_available):
     require(camera['fps'] == 30., 'Stereo odometry requires the admitted 30 Hz camera profile')
     camera.update(publish_stereo=True, enable_imu=mode == 'vio', combine_imu=mode == 'vio')
     if camera['backend'] == 'oak':
         camera.update(imu_rate_hz=200 if mode == 'vio' else 0, mono_exposure_us=20000, mono_iso=800)
     else:
-        camera.update(depth_width=640, depth_height=480)
+        require(camera['backend'] == 'realsense', 'No installed odometry recipe for this camera backend')
+        camera['depth_width'], camera['depth_height'] = profile.get('stereo_native_depth', (640, 480))
     camera.update(left_frame=camera['backend'] + '_left_optical_frame',
                   right_frame=camera['backend'] + '_right_optical_frame',
                   imu_frame='oak_imu_native_frame' if camera['backend'] == 'oak' else 'realsense_imu_frame')

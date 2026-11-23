@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robot-deployment"
-version = "0.1.0.dev10"
+version = "0.1.0.dev11"
 description = "Reproducible robot composition, installation and operator interface"
 requires-python = ">=3.12"
-dependencies = ["PyYAML==6.0.2", "robot-runtime==0.1.0.dev30"]
+dependencies = ["PyYAML==6.0.2", "robot-runtime==0.1.0.dev31"]
 license = {text = "MIT"}
 authors = [{name = "Paul N. Beuchat"}]
 
@@ -27,4 +27,4 @@ robot_deployment = ["_build_identity.json"]
 "share/robot_deployment/compositions" = ["compositions/rgbd-demo.yaml"]
 "share/robot_deployment/parameters" = ["parameters/perception.yaml"]
 "share/robot_deployment/config" = ["config/cameras.json", "config/site.example.yaml", "config/requirements-runtime.lock", "config/requirements-build.lock"]
-"share/robot_deployment/tools" = ["tools/with_ros.sh"]
+"share/robot_deployment/tools" = ["tools/with_ros.sh", "tools/zed-optimize.cpp"]

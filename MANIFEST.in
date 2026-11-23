@@ -1,3 +1,4 @@
 include tools/bootstrap.py
+include tools/zed-optimize.cpp
 include AGENTS.md
 recursive-include docs *.md

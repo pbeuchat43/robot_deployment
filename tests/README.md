@@ -38,6 +38,10 @@ clock/VO/VIO recovery, full workloads and physical acceptance. Extend the curren
 OAK/D455 fixture selections for each admitted adapter; existing hardware evidence
 does not qualify the planned ZED 2i or Orbbec integration.
 
+The [ZED 2i design](../docs/design/2026-11-23-zed-2i.md) and its
+[first Jah bench measurements](../docs/evidence/2026-11-23-zed-2i/README.md)
+cover the proposed profiles and the remaining installed-workload checks.
+
 From outside the source checkout, with the selected wheel installed:
 
 ```bash

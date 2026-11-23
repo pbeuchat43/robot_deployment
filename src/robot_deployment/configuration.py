@@ -10,7 +10,16 @@ import sys
 
 import yaml
 
-VARIANTS = {"oak_d_rvc2": "oak", "realsense_d455": "d455"}
+VARIANTS = {"oak_d_rvc2": "oak", "realsense_d455": "d455", "zed_2i": "zed"}
+CAMERA_BACKENDS = {"d455": "realsense", "oak": "oak", "zed": "zed"}
+CAMERA_LABELS = {"d455": "D455", "oak": "OAK-D", "zed": "ZED 2i"}
+CAMERA_SDK = {"oak": "depthai", "d455": "realsense", "zed": "zed"}
+CAMERA_OUTPUTS = ("color", "aligned_depth", "raw_stereo", "rectified_stereo",
+                  "independent_imu", "combined_imu")
+CAMERA_EVENTS = ("rgbd_acquisition", "stereo_exposure_midpoint", "imu_acquisition",
+                 "sdk_image", "uvc_start_of_exposure", "host_receipt")
+CAMERA_PROFILE_METADATA = ("outputs", "timestamp_events", "stereo_native_depth")
+ZED_PROFILE_PARAMETERS = ("zed_depth_mode", "zed_depth_device", "zed_capture_fps")
 NODES = ("camera", "detector_cones", "detector_coco", "combined_overlay")
 
 
@@ -122,6 +131,27 @@ def definition_root():
     return installed if installed.is_dir() else Path(__file__).resolve().parents[2]
 
 
+def camera_families(graph):
+    allowed = graph["composition"]["hardware"]["front_camera"]["allowed_variants"]
+    selected = graph["site"]["hardware"]["front_camera"]["variant"]
+    return tuple(family for family in CAMERA_BACKENDS if family in graph["site"]["camera_profiles"] and any(
+        VARIANTS[variant] == family and (family != "zed" or variant == selected)
+        for variant in allowed))
+
+
+def camera_outputs(catalog, name):
+    profile = catalog["profiles"][name]
+    if "outputs" in profile:
+        return set(profile["outputs"]), set(profile["timestamp_events"])
+    # Old definition roots recorded only their stereo support.
+    outputs = {"color", "aligned_depth", "independent_imu"}
+    events = {"rgbd_acquisition", "imu_acquisition"}
+    if name in catalog.get("stereo_profiles", ()):
+        outputs.update(("rectified_stereo" if profile["backend"] == "realsense" else "raw_stereo", "combined_imu"))
+        events.add("stereo_exposure_midpoint")
+    return outputs, events
+
+
 def load(site_path, root=None, *, inputs=None):
     inputs = inputs or Inputs()
     root = Path(root or definition_root()).resolve()
@@ -207,7 +237,9 @@ def load(site_path, root=None, *, inputs=None):
     selection = composition["hardware"]["front_camera"]
     keys(selection, ("default_variant", "allowed_variants"), context="camera selection")
     variants = selection["allowed_variants"]
-    require(isinstance(variants, list) and set(variants) == set(VARIANTS), "This integration requires OAK-D and D455 variants")
+    require(isinstance(variants, list) and variants and all(
+        isinstance(variant, str) and variant in VARIANTS for variant in variants
+    ) and len(set(variants)) == len(variants), "Unsupported robot camera variants")
     require(selection["default_variant"] in variants and set(variants) <= set(model["component_roles"]["front_camera"]["supported_variants"]), "Unsupported robot camera selection")
     site.setdefault("hardware", {"front_camera": {"variant": selection["default_variant"]}})
     keys(site["hardware"], ("front_camera",), ("rc_car",), context="site.hardware")
@@ -223,20 +255,67 @@ def load(site_path, root=None, *, inputs=None):
             require(pins["profile_id"] == firmware_profiles["rc_car"]["sha256"][:16],
                     "Private RC Car profile pin differs from the selected header")
     camera = site["hardware"]["front_camera"]
-    keys(camera, ("variant",), ("device_ids",), context="front_camera")
+    keys(camera, ("variant",), ("device_ids", "zed_resources", "zed_video_usb_serial",
+                                "zed_video_usb_port", "zed_detection_presets", "zed_onnx_models"), context="front_camera")
     require(camera["variant"] in variants, "Unsupported camera variant")
     camera.setdefault("device_ids", {})
     keys(camera["device_ids"], (), variants, context="camera session selections")
-    for identity in camera["device_ids"].values():
+    for variant, identity in camera["device_ids"].items():
         require(isinstance(identity, str) and re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", identity), "Invalid explicit camera session identity")
+        if variant == "zed_2i":
+            require(re.fullmatch(r"[1-9][0-9]{0,9}", identity) and int(identity) <= 4294967295,
+                    "ZED 2i needs an exact decimal SDK serial")
+    if camera["variant"] == "zed_2i":
+        require("zed_2i" in camera["device_ids"], "ZED 2i needs an explicit serial in front_camera.device_ids")
+        require("zed_resources" in camera, "Declare front_camera.zed_resources for offline ZED startup")
+        absolute(camera["zed_resources"], "front_camera.zed_resources")
+        video_serial = camera.get("zed_video_usb_serial")
+        require(isinstance(video_serial, str) and re.fullmatch(r"[A-Za-z0-9._-]{1,64}", video_serial),
+                "Declare the ZED UVC device's separate USB serial in front_camera.zed_video_usb_serial")
+        video_port = camera.get("zed_video_usb_port")
+        require(isinstance(video_port, str) and re.fullmatch(r"[1-9][0-9]{0,2}-[1-9][0-9]{0,2}(\.[1-9][0-9]{0,2}){0,7}", video_port),
+                "Declare the ZED UVC device's sysfs port in front_camera.zed_video_usb_port")
+        camera.setdefault("zed_detection_presets", False)
+        require(type(camera["zed_detection_presets"]) is bool, "zed_detection_presets must be boolean")
+        native = camera.setdefault("zed_onnx_models", [])
+        require(isinstance(native, list) and all(name in ("cones", "coco") for name in native)
+                and len(set(native)) == len(native), "Choose distinct ZED native ONNX models from cones and coco")
+        require(camera["zed_detection_presets"] or not native,
+                "Enable zed_detection_presets before selecting SDK-native ONNX models")
+    else:
+        require(not any(key.startswith("zed_") for key in camera),
+                "Select the ZED 2i variant to use ZED resources and USB identities")
     cameras = inputs.read(within(root, composition["cameras"]))
     version(cameras, ("defaults", "profiles", "limits"), ("stereo_profiles",), context="cameras")
     require(isinstance(cameras.get("stereo_profiles", []), list) and
             all(name in cameras["profiles"] for name in cameras.get("stereo_profiles", [])), "Unknown stereo camera profile")
-    site.setdefault("camera_profiles", dict(oak="oak-30", d455="d455-30"))
-    keys(site["camera_profiles"], ("oak", "d455"), context="camera_profiles")
+    site.setdefault("camera_profiles", {family: family + "-30" for family in ("oak", "d455") if family in
+                                       {VARIANTS[variant] for variant in variants}})
+    keys(site["camera_profiles"], (), tuple(VARIANTS[variant] for variant in variants), context="camera_profiles")
+    if camera["variant"] == "zed_2i":
+        site["camera_profiles"].setdefault("zed", "zed-720p30-neural-gpu")
+    require(VARIANTS[camera["variant"]] in site["camera_profiles"],
+            "Declare a profile for the selected camera")
     for family, name in site["camera_profiles"].items():
-        require(name in cameras["profiles"] and cameras["profiles"][name]["backend"] == ("realsense" if family == "d455" else "oak"), "Camera profile/backend mismatch")
+        require(isinstance(name, str) and name in cameras["profiles"] and
+                cameras["profiles"][name]["backend"] == CAMERA_BACKENDS[family], "Camera profile/backend mismatch")
+    for name, profile in cameras["profiles"].items():
+        if "outputs" not in profile and "timestamp_events" not in profile and profile["backend"] != "zed":
+            continue
+        for key, allowed in (("outputs", CAMERA_OUTPUTS), ("timestamp_events", CAMERA_EVENTS)):
+            values = profile.get(key)
+            require(isinstance(values, list) and all(isinstance(value, str) and value in allowed for value in values)
+                    and len(set(values)) == len(values), f"{name}: invalid {key}")
+        outputs, _ = camera_outputs(cameras, name)
+        require("color" in outputs, f"{name}: viewing requires color")
+        require("combined_imu" not in outputs or "independent_imu" in outputs,
+                f"{name}: combined IMU requires independent samples")
+        if profile["backend"] == "realsense" and "rectified_stereo" in outputs:
+            require(profile.get("stereo_native_depth") == [640, 480],
+                    f"{name}: D455 rectified stereo requires native 640×480 depth")
+        if profile["backend"] == "zed":
+            validate_zed_profile(profile, name)
+            require(outputs == {"color", "aligned_depth"}, f"{name}: ZED 2i currently publishes only RGB-D")
     keys(composition["units"], ("perception", "video"), ("vehicle",), context="units")
     if "vehicle" in composition["units"]:
         vehicle = composition["units"]["vehicle"]
@@ -293,7 +372,10 @@ def validate_model(model):
 
 def structure_identity(graph):
     site = copy.deepcopy(graph["site"])
-    site["hardware"]["front_camera"].pop("device_ids")
+    camera = site["hardware"]["front_camera"]
+    zed_serial = camera.pop("device_ids").get("zed_2i")
+    if camera["variant"] == "zed_2i":
+        camera["device_ids"] = {"zed_2i": zed_serial}
     structure = {**{key: graph[key] for key in ("composition", "robot_model", "platform", "cameras", "sources")}, "site": site}
     if graph.get("firmware_profiles"):
         structure["firmware_profiles"] = {key: entry["sha256"] for key, entry in graph["firmware_profiles"].items()}
@@ -329,6 +411,19 @@ def validate_parameters(nodes):
         require(camera['height'] not in (360,720) or camera.get('fps',30)<=30, 'Wide camera profiles support at most 30 Hz')
     if "fps" in camera and "pairing_tolerance_ms" in camera:
         require(camera["pairing_tolerance_ms"] < 500 / camera["fps"], "camera: pairing tolerance must be below half a frame period")
+
+
+def validate_zed_profile(camera, name):
+    require((camera.get("width"), camera.get("height"), camera.get("fps")) == (1280, 720, 30),
+            f"{name}: ZED 2i RGB-D requires 1280×720 at 30 Hz")
+    require(camera.get("zed_depth_mode") in ("NEURAL", "NEURAL_LIGHT") and
+            camera.get("zed_depth_device") in ("GPU", "PVA") and
+            type(camera.get("zed_capture_fps")) is int and camera["zed_capture_fps"] in (30, 60),
+            f"{name}: invalid ZED depth or capture rate settings")
+    require(camera["zed_depth_device"] == "GPU" or
+            (camera["zed_depth_mode"], camera["zed_capture_fps"]) == ("NEURAL_LIGHT", 30),
+            f"{name}: ZED PVA requires NEURAL_LIGHT and native 30 Hz")
+    require(not camera.get("enable_imu"), f"{name}: ZED 2i IMU publishing is unavailable")
 
 
 def parameters(graph):

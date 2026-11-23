@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "scope": "Design probe on one loan unit, no installed Lucid workload or physical accuracy qualification",
+  "host": "Orin NX, JetPack 7.2.1, 15 W",
+  "sdk_version": "5.6.0",
+  "source_commits": {
+    "robot_deployment_base": "f860ba9"
+  },
+  "uvc_wrap": {
+    "frames": 1000,
+    "seconds": 33.30108500000006,
+    "seq_gaps": 0,
+    "identical_timestamps": 1000,
+    "wraps": 1,
+    "ticks_min": 5000318,
+    "ticks_max": 5000322,
+    "ticks_per_second": 150004707.20398423,
+    "raw_sha256": "cf248bd20817a953c07aca31697bb41beca7acc0c56417cfb5591bc047a89d18"
+  },
+  "sdk_metadata": {
+    "720p30_raw": {
+      "sdk_frames": 240,
+      "duration_s": 7.967,
+      "within_1us_unique": 240,
+      "distinct_metadata_timestamps": 240,
+      "sdk_minus_kernel_ns_min_median_max": [
+        382,
+        382,
+        382
+      ],
+      "matched_kernel_sequence_delta_counts": {
+        "1": 239
+      }
+    },
+    "720p60_neural_gpu_capped_30": {
+      "sdk_frames": 1080,
+      "duration_s": 36.052,
+      "within_1us_unique": 1080,
+      "distinct_metadata_timestamps": 1080,
+      "sdk_minus_kernel_ns_min_median_max": [
+        -470,
+        -470,
+        -470
+      ],
+      "matched_kernel_sequence_delta_counts": {
+        "1": 1,
+        "2": 1071,
+        "3": 7
+      },
+      "payload_bytes": 5668864,
+      "incomplete_tail_buffer": 1,
+      "unused_payload_tail_bytes": 784,
+      "matched_with_one_pts": 1080,
+      "intervals_native_tick_count_differs_from_sequence_delta": 1,
+      "matched_pts_wraps": 1,
+      "modulo_ticks_per_native_sequence_minmax": [
+        1666773.33,
+        2500161.5
+      ]
+    }
+  },
+  "live": {
+    "raw": {
+      "frames": 180,
+      "sdk_image_hz": 29.999,
+      "intervals_over_50ms": 0,
+      "max_interval_ms": 33.575,
+      "grab_minus_sdk_ms": [
+        31.388,
+        31.736,
+        31.945
+      ],
+      "valid_grid_percent": null,
+      "grid_sample_count": 0
+    },
+    "record": {
+      "frames": 120,
+      "sdk_image_hz": 29.999,
+      "intervals_over_50ms": 0,
+      "max_interval_ms": 33.761,
+      "grab_minus_sdk_ms": [
+        32.964,
+        33.977,
+        39.858
+      ],
+      "valid_grid_percent": null,
+      "grid_sample_count": 0
+    },
+    "neural": {
+      "frames": 240,
+      "sdk_image_hz": 29.999,
+      "intervals_over_50ms": 0,
+      "max_interval_ms": 33.628,
+      "grab_minus_sdk_ms": [
+        46.233,
+        46.485,
+        46.872
+      ],
+      "valid_grid_percent": 80.66,
+      "grid_sample_count": 220800
+    },
+    "light": {
+      "frames": 240,
+      "sdk_image_hz": 29.999,
+      "intervals_over_50ms": 0,
+      "max_interval_ms": 33.403,
+      "grab_minus_sdk_ms": [
+        36.183,
+        36.508,
+        36.806
+      ],
+      "valid_grid_percent": 67.08,
+      "grid_sample_count": 220800
+    },
+    "pva": {
+      "frames": 240,
+      "sdk_image_hz": 23.662,
+      "intervals_over_50ms": 64,
+      "max_interval_ms": 66.762,
+      "grab_minus_sdk_ms": [
+        86.281,
+        99.228,
+        101.968
+      ],
+      "valid_grid_percent": 67.17,
+      "grid_sample_count": 220800
+    }
+  },
+  "warm": {
+    "warm30": {
+      "frames": 240,
+      "sdk_image_hz": 29.999,
+      "intervals_over_50ms": 0,
+      "max_interval_ms": 33.449,
+      "grab_minus_sdk_ms": [
+        46.569,
+        46.865,
+        47.071
+      ],
+      "valid_grid_percent": 82.36,
+      "grid_sample_count": 220800
+    },
+    "cap60": {
+      "frames": 240,
+      "sdk_image_hz": 29.936,
+      "intervals_over_50ms": 1,
+      "max_interval_ms": 50.005,
+      "grab_minus_sdk_ms": [
+        41.074,
+        48.003,
+        48.725
+      ],
+      "valid_grid_percent": 79.44,
+      "grid_sample_count": 220800
+    },
+    "warm_pva": {
+      "frames": 240,
+      "sdk_image_hz": 23.585,
+      "intervals_over_50ms": 65,
+      "max_interval_ms": 66.755,
+      "grab_minus_sdk_ms": [
+        86.014,
+        101.084,
+        101.942
+      ],
+      "valid_grid_percent": 67.85,
+      "grid_sample_count": 220800
+    },
+    "metadata": {
+      "frames": 240,
+      "sdk_image_hz": 29.999,
+      "intervals_over_50ms": 0,
+      "max_interval_ms": 33.403,
+      "grab_minus_sdk_ms": [
+        31.302,
+        31.656,
+        32.055
+      ],
+      "valid_grid_percent": null,
+      "grid_sample_count": 0
+    }
+  },
+  "sdk_replay": {
+    "stationary-vo": {
+      "n": 120,
+      "duration_s": 3.967,
+      "over_50ms": 0,
+      "max_interval_ms": 33.761,
+      "returned": {
+        "heading_deg": 0.004,
+        "angle_deg": 0.006,
+        "offset_mm": 0.11
+      }
+    },
+    "stationary-vio": {
+      "n": 120,
+      "duration_s": 3.967,
+      "over_50ms": 0,
+      "max_interval_ms": 33.761,
+      "returned": {
+        "heading_deg": -0.006,
+        "angle_deg": 0.072,
+        "offset_mm": 0.12
+      }
+    },
+    "rotation-vo": {
+      "n": 720,
+      "duration_s": 24.168,
+      "over_50ms": 6,
+      "max_interval_ms": 66.744,
+      "turned": {
+        "heading_deg": 41.73,
+        "angle_deg": 42.632,
+        "offset_mm": 61.33
+      },
+      "returned": {
+        "heading_deg": 0.77,
+        "angle_deg": 0.785,
+        "offset_mm": 8.53
+      }
+    },
+    "rotation-vio": {
+      "n": 720,
+      "duration_s": 24.168,
+      "over_50ms": 6,
+      "max_interval_ms": 66.744,
+      "turned": {
+        "heading_deg": 41.697,
+        "angle_deg": 42.607,
+        "offset_mm": 61.82
+      },
+      "returned": {
+        "heading_deg": 0.859,
+        "angle_deg": 0.878,
+        "offset_mm": 9.07
+      }
+    }
+  }
+}

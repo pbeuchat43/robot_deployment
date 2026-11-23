@@ -8,8 +8,8 @@ import sys
 
 from .artifacts import verify_source
 from .commands import graph_for
-from .components import ros_environment, ros_packages, ros_source, with_ros
-from .configuration import file_digest, require
+from .components import ros_cmake_args, ros_environment, ros_packages, ros_source, with_ros
+from .configuration import camera_families, file_digest, require
 from .maintenance import current
 from .records import claim, locked, write_json
 
@@ -30,6 +30,7 @@ def ros(site_path=None, definitions=None, *, workspace, clean=False):
     require(selected is not None, "Select a completed system installation before building workspaces")
     installation = Path(site["storage"]["installation_root"])
     release = installation / "releases" / selected
+    families = camera_families(graph)
     setup = release / "ros/install/setup.bash"
     require(setup.is_file(), "Selected system ROS underlay is missing")
     if workspace == "student":
@@ -70,10 +71,7 @@ def ros(site_path=None, definitions=None, *, workspace, clean=False):
         argv = ["colcon", "--log-base", str(output / "log"), "build", "--base-paths", str(source),
             "--build-base", str(output / "build"), "--install-base", str(output / "install"), "--merge-install", "--executor", "sequential"]
         if workspace == "system":
-            argv += ["--cmake-args", "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=OFF", "-DRGBD_CAMERA_ENABLE_REALSENSE=ON",
-                "-DCMAKE_PREFIX_PATH=" + ";".join(str(release / "sdk" / name) for name in ("depthai", "realsense")),
-                "-DCUDAToolkit_ROOT=/usr/local/cuda-13.2",
-                "-DNLOHMANN_JSON_INCLUDE_DIR=" + str(release / "sdk/depthai/include")]
+            argv += ["--cmake-args", *ros_cmake_args(release, families=families)]
         subprocess.run(with_ros(argv, setup=setup if workspace == "student" else None),
-                       env=ros_environment(release), cwd=source.parent, check=True, stdout=sys.stderr)
+                       env=ros_environment(release, families=families), cwd=source.parent, check=True, stdout=sys.stderr)
     return dict(workspace=workspace, install=str(output / "install"), runtime_restarted=False, dependencies_installed=False)

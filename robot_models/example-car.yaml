@@ -9,7 +9,7 @@ geometry:
   base_frame: base_link
 component_roles:
   front_camera:
-    supported_variants: [oak_d_rvc2, realsense_d455]
+    supported_variants: [oak_d_rvc2, realsense_d455, zed_2i]
     selection: unique_available_device
 mounts:
   front_camera:

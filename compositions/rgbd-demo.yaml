@@ -7,7 +7,7 @@ supported_platforms: [orin-nano-jp721, orin-nx-jp721]
 hardware:
   front_camera:
     default_variant: oak_d_rvc2
-    allowed_variants: [oak_d_rvc2, realsense_d455]
+    allowed_variants: [oak_d_rvc2, realsense_d455, zed_2i]
 models:
   cones: {component: rgbd_object_detector, descriptor: models/cones.json}
   coco: {component: rgbd_object_detector, descriptor: models/yolov8n-coco80.json}

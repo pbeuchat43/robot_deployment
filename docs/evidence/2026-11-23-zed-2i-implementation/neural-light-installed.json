@@ -1,0 +1,136 @@
+{
+  "profile": "NEURAL_LIGHT_GPU_720p30",
+  "camera_commit": "e20545c2d8ba390aef50a7da9c3573385865b606",
+  "deployment_commit": "7e77117",
+  "installed_runtime_commit": "af3c2b3",
+  "installed_detector_commit": "f060352",
+  "perception_environment": "Generated installed profile with private SDK session HOME.",
+  "measured_seconds": 900,
+  "runtime": {
+    "passed": true,
+    "elapsed_after_ready_seconds": 910.016955291,
+    "checks": [
+      "fresh_input",
+      "recorder_started",
+      "viewer_confirmed_frames"
+    ],
+    "cleanup_errors": [],
+    "error": null
+  },
+  "cones": {
+    "count": 22247,
+    "hz": 24.718888888888888,
+    "p50_ms": 64.891415,
+    "p95_ms": 79.736821,
+    "p99_ms": 82.255819,
+    "maximum_ms": 98.67426,
+    "over_100ms": 0,
+    "over_200ms": 0
+  },
+  "coco": {
+    "count": 22248,
+    "hz": 24.72,
+    "p50_ms": 62.828092,
+    "p95_ms": 73.328491,
+    "p99_ms": 80.660462,
+    "maximum_ms": 97.566923,
+    "over_100ms": 0,
+    "over_200ms": 0
+  },
+  "camera": {
+    "state": "streaming",
+    "detail": "zed_native_hz=30 compute_cap_hz=30 unmatched_metadata=2 overwritten=0 sdk_dropped=4847 native_observed_without_grab=0 native_missing_metadata=9662 pts_wraps=32 cadence_disagreements=4787",
+    "frames": 22690,
+    "clock_state": "stable",
+    "clock_discontinuities": 0,
+    "sequence_gaps": 9662,
+    "rejected_pairs": 0
+  },
+  "viewer": {
+    "passed": true,
+    "cleanup_errors": [],
+    "samples": 908,
+    "decoded_frame_growth": 22468,
+    "size": [
+      640,
+      480
+    ]
+  },
+  "recordings": {
+    "passed": true,
+    "checks": [
+      "same_session_completed_and_durable",
+      "three_tracks_indexed_finalized_and_representative_files_decoded"
+    ],
+    "tracks": {
+      "rgb": {
+        "frames": 22564,
+        "segments": 32,
+        "generations": 1,
+        "bytes": 564185373,
+        "counters": {
+          "admitted": 22564,
+          "discarded_on_gap": 0,
+          "encoded": 22564,
+          "finalized": 22564,
+          "gaps": 0,
+          "overload_dropped": 2,
+          "rate_dropped": 0,
+          "received": 22566,
+          "rejected": 0
+        }
+      },
+      "depth": {
+        "frames": 22565,
+        "segments": 32,
+        "generations": 1,
+        "bytes": 375839782,
+        "counters": {
+          "admitted": 22565,
+          "discarded_on_gap": 0,
+          "encoded": 22565,
+          "finalized": 22565,
+          "gaps": 0,
+          "overload_dropped": 1,
+          "rate_dropped": 0,
+          "received": 22566,
+          "rejected": 0
+        }
+      },
+      "annotated": {
+        "frames": 22563,
+        "segments": 32,
+        "generations": 1,
+        "bytes": 564214316,
+        "counters": {
+          "admitted": 22563,
+          "discarded_on_gap": 0,
+          "encoded": 22563,
+          "finalized": 22563,
+          "gaps": 0,
+          "overload_dropped": 3,
+          "rate_dropped": 0,
+          "received": 22566,
+          "rejected": 0
+        }
+      }
+    },
+    "decoded_segments": 6
+  },
+  "harness": {
+    "passed": true,
+    "detector_rate_reference": {
+      "minimum_hz": 29,
+      "cones_hz": 24.718888888888888,
+      "coco_hz": 24.72,
+      "passed": false
+    },
+    "cleanup_errors": [],
+    "error": null
+  },
+  "resources": {
+    "ram_high_mib": 3262,
+    "temperature_max_c": 70.687,
+    "samples": 922
+  }
+}

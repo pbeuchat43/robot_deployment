@@ -37,11 +37,16 @@ class OdometryTests(unittest.TestCase):
         graph, release = self.installed()
         profile, _ = validate(build_profile(graph, self.path, release, self.work / 'runtime.json'), check_paths=False)
         unit = profile['units'][0]
-        self.assertEqual(len(unit['launch_modes']), 24)
+        self.assertCountEqual((mode['id'] for mode in unit['launch_modes']), (
+            f'{camera}-{model}{suffix}'
+            for camera in ('oak', 'd455')
+            for model in ('camera', 'cones', 'coco', 'both')
+            for suffix in ('', '-vo', '-vio')
+        ))
         self.assertEqual(unit['default_launch_mode'], 'oak-both')
         self.assertEqual(len(unit['launch_selections']), 3)
         for mode in unit['launch_modes']:
-            family, model, odometry = modes(graph)[mode['id']]
+            family, model, odometry, _ = modes(graph)[mode['id']]
             self.assertEqual('docker' in mode, odometry != 'off')
             value = effective(self.graph(), release, mode['id'], check_artifacts=False)
             if odometry == 'off':
@@ -67,6 +72,16 @@ class OdometryTests(unittest.TestCase):
         self.assertEqual(len(choices), 16)
         with self.assertRaises(ConfigurationError):
             effective(self.graph(), release, 'd455-camera-vio', check_artifacts=False)
+
+    def test_zed_experiments_keep_an_independent_odometry_selector_for_existing_cameras(self):
+        test_configuration.ConfigurationTests.select_zed(self, tracking=True)
+        graph, release = self.installed()
+        checked, _ = validate(build_profile(graph, self.path, release, self.work / 'runtime.json'), check_paths=False)
+        unit = checked['units'][0]
+        self.assertEqual(len(unit['launch_modes']), 33)
+        self.assertEqual(len(unit['launch_selections']), 4)
+        self.assertEqual({mode['selections']['odometry'] for mode in unit['launch_modes']
+                          if mode['selections']['camera'] == 'zed'}, {'off'})
 
     def test_d455_360p_off_keeps_native_depth_and_rejects_unsupported_rate(self):
         self.site['camera_profiles']['d455'] = 'd455-360p30'
