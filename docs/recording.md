@@ -34,6 +34,14 @@ resized canvas and bitrate. The colourized-depth output uses a recorded fixed
 distance range (default 0.25–15 m), blue/cyan/yellow/red palette, black invalid
 pixels and saturated endpoints. It is not a metric-depth archive.
 
+On Jah at 15 W, the ZED 2i at 720p30 delivered approximately 30 results/s per
+Lucid detector with video and recording off. In a NEURAL_LIGHT GPU trial,
+recording RGB, depth and the combined overlay reduced this to 28 results/s.
+Adding a decoding WebRTC viewer brought it to about 25 results/s. The
+900-second runs with all three tracks and a viewer measured 25.54 Hz with
+NEURAL and 24.72 Hz with NEURAL_LIGHT.
+[Workload measurements and detector latency](evidence/2026-11-24-zed-latency/README.md)
+
 Each session uses a unique directory under `recording.root` (default
 `storage.data_root/recordings`). It contains separate hardware H.264 MP4 tracks,
 segmented near 30 seconds, plus a manifest, state, events and per-track segment

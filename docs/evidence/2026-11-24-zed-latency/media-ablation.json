@@ -1,0 +1,154 @@
+{
+  "both-off": {
+    "camera_hz": 29.956,
+    "sdk_drops_in_window": 2,
+    "camera_status_samples": 225,
+    "observer_telemetry_samples": 43,
+    "metrics": {
+      "gpu_percent": {
+        "median": 45.0,
+        "p95": 87.0,
+        "maximum": 90.0
+      },
+      "board_power_mw": {
+        "median": 11128.0,
+        "p95": 11289.0,
+        "maximum": 11593.0
+      },
+      "gpu_temperature_c": {
+        "median": 58.125,
+        "p95": 59.031,
+        "maximum": 59.125
+      },
+      "mean_core_utilization_percent": {
+        "median": 26.0,
+        "p95": 29.75,
+        "maximum": 32.125
+      },
+      "highest_single_core_use_percent": 61
+    },
+    "recorded": {},
+    "detectors": {
+      "cones": {
+        "hz": 29.977777777777778,
+        "p95_ms": 73.324464
+      },
+      "coco": {
+        "hz": 29.955555555555556,
+        "p95_ms": 72.970581
+      }
+    }
+  },
+  "both-recorder": {
+    "camera_hz": 27.981,
+    "sdk_drops_in_window": 90,
+    "camera_status_samples": 224,
+    "observer_telemetry_samples": 42,
+    "metrics": {
+      "gpu_percent": {
+        "median": 44.5,
+        "p95": 77.0,
+        "maximum": 80.0
+      },
+      "board_power_mw": {
+        "median": 12740.5,
+        "p95": 13625.0,
+        "maximum": 14067.0
+      },
+      "gpu_temperature_c": {
+        "median": 61.8905,
+        "p95": 62.937,
+        "maximum": 63.031
+      },
+      "mean_core_utilization_percent": {
+        "median": 40.6875,
+        "p95": 43.125,
+        "maximum": 43.5
+      },
+      "highest_single_core_use_percent": 58
+    },
+    "recorded": {
+      "annotated": {
+        "finalized": 1567,
+        "overload_dropped": 0,
+        "rate_dropped": 9
+      },
+      "depth": {
+        "finalized": 1568,
+        "overload_dropped": 0,
+        "rate_dropped": 9
+      },
+      "rgb": {
+        "finalized": 1568,
+        "overload_dropped": 0,
+        "rate_dropped": 9
+      }
+    },
+    "detectors": {
+      "cones": {
+        "hz": 28.022222222222222,
+        "p95_ms": 70.547754
+      },
+      "coco": {
+        "hz": 28.0,
+        "p95_ms": 68.010841
+      }
+    }
+  },
+  "both-full-retry": {
+    "camera_hz": 24.733,
+    "sdk_drops_in_window": 236,
+    "camera_status_samples": 225,
+    "observer_telemetry_samples": 42,
+    "metrics": {
+      "gpu_percent": {
+        "median": 43.0,
+        "p95": 72.0,
+        "maximum": 87.0
+      },
+      "board_power_mw": {
+        "median": 13485.0,
+        "p95": 15072.0,
+        "maximum": 16011.0
+      },
+      "gpu_temperature_c": {
+        "median": 63.0155,
+        "p95": 63.937,
+        "maximum": 64.281
+      },
+      "mean_core_utilization_percent": {
+        "median": 43.625,
+        "p95": 45.875,
+        "maximum": 47.5
+      },
+      "highest_single_core_use_percent": 57
+    },
+    "recorded": {
+      "annotated": {
+        "finalized": 1423,
+        "overload_dropped": 0,
+        "rate_dropped": 5
+      },
+      "depth": {
+        "finalized": 1424,
+        "overload_dropped": 0,
+        "rate_dropped": 6
+      },
+      "rgb": {
+        "finalized": 1424,
+        "overload_dropped": 0,
+        "rate_dropped": 6
+      }
+    },
+    "detectors": {
+      "cones": {
+        "hz": 24.755555555555556,
+        "p95_ms": 74.968283
+      },
+      "coco": {
+        "hz": 24.733333333333334,
+        "p95_ms": 70.447242
+      }
+    }
+  }
+}

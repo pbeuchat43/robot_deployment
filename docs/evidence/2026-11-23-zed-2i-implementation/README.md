@@ -15,6 +15,10 @@ Keep NEURAL GPU as the default. NEURAL_LIGHT GPU is a selectable option
 when lower result age matters. PVA and the tracking presets have their own
 measured limits below. Public ZED odometry remains Off.
 
+Subsequent tests measured both detectors with media off, then isolated the
+cost of three-track recording and a decoding viewer.
+[Installed checks and latency comparisons](../2026-11-24-zed-latency/README.md)
+
 | 720p30 profile | Cone / COCO Hz | Cone / COCO p95 age, ms | Decoded viewer frames gained | Peak RAM, MiB | Peak temperature, °C |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | NEURAL GPU | 25.54 / 25.54 | 93.77 / 98.23 | 23,202 | 3,569 | 79.91 |

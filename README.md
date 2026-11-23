@@ -68,6 +68,7 @@ flashing; receiver, physical PWM and vehicle acceptance remain separate.
 
 - [Integration evidence and supported configurations](docs/evidence/2026-10-27-integration/README.md)
 - [Shared-camera dual-detector performance experiment](docs/evidence/2026-10-28-dual-detectors/README.md)
+- [ZED 2i installation, detector latency and SDK odometry comparisons on Jah](docs/evidence/2026-11-24-zed-latency/README.md)
 - [Dual-mode viewer and uninterrupted overlay-switch checks](docs/evidence/2026-10-28-dual-viewer/README.md)
 - [Combined overlay and both-camera switching checks](docs/evidence/2026-10-28-combined-overlay/README.md)
 - [Viewer renewal recovery and OAK empty-scene follow-up](docs/evidence/2026-10-28-viewer-acceptance/README.md)

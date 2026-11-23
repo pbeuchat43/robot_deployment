@@ -1,0 +1,785 @@
+{
+  "identity": {
+    "capture_fps": 30,
+    "depth_mode": "NEURAL",
+    "depth_device": "GPU",
+    "depth_engine_sha256": "2de4c6dcf7f36eaf698273da7503104c9e6e2c72e99b21ddb276a0980a0b6f47",
+    "sdk_library_sha256": "40473a58b994080bcffbf18a58ce62fc45c620d476e7d37cdeeb8619c9d1b9eb",
+    "source_manifest_sha256": "e328e91cbe5277f7a758dea7542efa6499d47e26d96c16c15e99e68be38647ae",
+    "deployment_wheel_sha256": {
+      "robot_deployment-0.1.0.dev11-py3-none-any.whl": "fc51e52b512a56cbd542f1f46911da860fdbb1fcbba0726914302fb784eb4e55"
+    },
+    "power_mode": "NV Power Mode: 15W",
+    "media": "recording and WebRTC Off",
+    "experimental_pose_mode": "vo",
+    "test_overlay_sha256": "255c761abaea35886c63518cf94ff02206afe932cea20963622101f14a31cae9",
+    "components": {
+      "rgbd_camera": "bce20b83ab6a970badc08b3f22f8ecb1d26497fc",
+      "rgbd_object_detector": "af5efc541b97e8c0fa8311e1e05c9cdae61c1fd1",
+      "robot_runtime": "f8d6abcab9ce3eb709a130478aa892b843140d86",
+      "visual_odometry": "19aefec49e7e848ff4162ec0b73c2da6d73e5677"
+    }
+  },
+  "private_evidence_sha256": "f782345587f22a6552680388fda47817f5482b97c5d38fefb7d301a504739a4f",
+  "case": "neural-pose-vo",
+  "seconds": 900.0,
+  "basis": "matched UVC start-of-exposure software event",
+  "measured_window": "monotonic detector observer arrival",
+  "checks": [
+    "fresh_camera_and_both_detectors",
+    "recording_and_viewer_off"
+  ],
+  "model": {
+    "cones": {
+      "rate": 29.844444444444445,
+      "over_100_ms": 9,
+      "over_200_ms": 0,
+      "stages_ms": {
+        "acquisition_to_observer": {
+          "count": 26860,
+          "p50": 89.761097,
+          "p95": 90.349779,
+          "p99": 91.177725,
+          "max": 136.305219
+        },
+        "acquisition_to_sdk_return": {
+          "count": 26860,
+          "p50": 50.597555,
+          "p95": 51.158764,
+          "p99": 52.640878,
+          "max": 84.902888
+        },
+        "sdk_return_to_detector_start": {
+          "count": 26860,
+          "p50": 10.595761,
+          "p95": 11.597449,
+          "p99": 12.02891,
+          "max": 14.788294
+        },
+        "acquisition_to_detector_start": {
+          "count": 26860,
+          "p50": 61.183827,
+          "p95": 62.507869,
+          "p99": 63.37445,
+          "max": 95.107641
+        },
+        "acquisition_to_detector_completion": {
+          "count": 26860,
+          "p50": 87.5626,
+          "p95": 87.963441,
+          "p99": 88.333148,
+          "max": 119.648718
+        },
+        "detector_start_to_completion": {
+          "count": 26860,
+          "p50": 26.331975,
+          "p95": 27.400491,
+          "p99": 27.785304,
+          "max": 30.217786
+        },
+        "detector_completion_to_observer": {
+          "count": 26860,
+          "p50": 2.193511,
+          "p95": 2.590961,
+          "p99": 3.466534,
+          "max": 48.724232
+        },
+        "preprocess": {
+          "count": 26860,
+          "p50": 11.3754,
+          "p95": 12.317415,
+          "p99": 12.685146,
+          "max": 14.098565
+        },
+        "inference": {
+          "count": 26860,
+          "p50": 14.553828,
+          "p95": 18.251096,
+          "p99": 21.002428,
+          "max": 22.952392
+        },
+        "postprocess": {
+          "count": 26860,
+          "p50": 0.397864,
+          "p95": 0.460394,
+          "p99": 0.502441,
+          "max": 1.396186
+        }
+      },
+      "minutes": [
+        {
+          "minute": 1,
+          "hz": 29.9,
+          "age_ms": {
+            "count": 1794,
+            "p50": 89.744089,
+            "p95": 90.251696,
+            "p99": 90.590728,
+            "max": 91.907572
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 2,
+          "hz": 29.8,
+          "age_ms": {
+            "count": 1788,
+            "p50": 89.757202,
+            "p95": 90.261029,
+            "p99": 90.865532,
+            "max": 92.595962
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 3,
+          "hz": 29.883333333333333,
+          "age_ms": {
+            "count": 1793,
+            "p50": 89.769675,
+            "p95": 90.666427,
+            "p99": 91.464173,
+            "max": 92.448787
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 4,
+          "hz": 29.716666666666665,
+          "age_ms": {
+            "count": 1783,
+            "p50": 89.733768,
+            "p95": 90.245761,
+            "p99": 90.715931,
+            "max": 95.236068
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 5,
+          "hz": 29.733333333333334,
+          "age_ms": {
+            "count": 1784,
+            "p50": 89.80219,
+            "p95": 90.423161,
+            "p99": 91.443128,
+            "max": 94.379519
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 6,
+          "hz": 29.816666666666666,
+          "age_ms": {
+            "count": 1789,
+            "p50": 89.736181,
+            "p95": 90.34366,
+            "p99": 91.802134,
+            "max": 136.305219
+          },
+          "over_100_ms": 2,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 7,
+          "hz": 29.85,
+          "age_ms": {
+            "count": 1791,
+            "p50": 89.756485,
+            "p95": 90.266334,
+            "p99": 90.785124,
+            "max": 92.318825
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 8,
+          "hz": 29.783333333333335,
+          "age_ms": {
+            "count": 1787,
+            "p50": 89.815701,
+            "p95": 90.686623,
+            "p99": 91.427477,
+            "max": 92.756972
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 9,
+          "hz": 29.916666666666668,
+          "age_ms": {
+            "count": 1795,
+            "p50": 89.744162,
+            "p95": 90.206837,
+            "p99": 90.574746,
+            "max": 92.438421
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 10,
+          "hz": 29.933333333333334,
+          "age_ms": {
+            "count": 1796,
+            "p50": 89.749149,
+            "p95": 90.221387,
+            "p99": 90.694986,
+            "max": 96.16199
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 11,
+          "hz": 29.916666666666668,
+          "age_ms": {
+            "count": 1795,
+            "p50": 89.774809,
+            "p95": 90.57615,
+            "p99": 91.429169,
+            "max": 92.400452
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 12,
+          "hz": 29.866666666666667,
+          "age_ms": {
+            "count": 1792,
+            "p50": 89.804276,
+            "p95": 90.420983,
+            "p99": 90.962388,
+            "max": 93.570156
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 13,
+          "hz": 29.816666666666666,
+          "age_ms": {
+            "count": 1789,
+            "p50": 89.754653,
+            "p95": 90.254937,
+            "p99": 90.716873,
+            "max": 92.49852
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 14,
+          "hz": 29.883333333333333,
+          "age_ms": {
+            "count": 1793,
+            "p50": 89.774592,
+            "p95": 90.667524,
+            "p99": 91.349825,
+            "max": 91.861726
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 15,
+          "hz": 29.85,
+          "age_ms": {
+            "count": 1791,
+            "p50": 89.709409,
+            "p95": 90.269017,
+            "p99": 91.168581,
+            "max": 121.519796
+          },
+          "over_100_ms": 7,
+          "over_200_ms": 0
+        }
+      ],
+      "observed_camera_generations": 1,
+      "counters": {
+        "received": 26854,
+        "processed": 26853,
+        "rejected": 0,
+        "replaced": 0,
+        "stale": 0,
+        "superseded": 0,
+        "failures": 0,
+        "generation_changes": 0,
+        "overlay_rendered": 0,
+        "overlay_no_consumers": 26853,
+        "overlay_replaced": 0
+      },
+      "status_interval_s": 899.800275668,
+      "model_identity": {
+        "engine_sha256": "90de080ebc770ef3c63ac229471c07c815e6ca7bc4125698f6aa9052289da4a5",
+        "inference_backend": "tensorrt_cuda:fp16_with_fp32_fallback",
+        "model_id": "cones-2024-standard-20260927",
+        "model_profile_sha256": "75ab94e47c585c2af8d4e0e0ca8b9901ac0427ffa281f235e3b62a1e82182648",
+        "model_sha256": "dcf4d911dee975944a3cca895d92803c3181d8dba670759276c4d71901c8040d"
+      }
+    },
+    "coco": {
+      "rate": 29.844444444444445,
+      "over_100_ms": 12,
+      "over_200_ms": 0,
+      "stages_ms": {
+        "acquisition_to_observer": {
+          "count": 26860,
+          "p50": 92.405641,
+          "p95": 94.239304,
+          "p99": 96.124813,
+          "max": 140.646038
+        },
+        "acquisition_to_sdk_return": {
+          "count": 26860,
+          "p50": 50.597555,
+          "p95": 51.158764,
+          "p99": 52.640878,
+          "max": 84.902888
+        },
+        "sdk_return_to_detector_start": {
+          "count": 26860,
+          "p50": 10.579447,
+          "p95": 11.590124,
+          "p99": 12.038673,
+          "max": 14.664772
+        },
+        "acquisition_to_detector_start": {
+          "count": 26860,
+          "p50": 61.165328,
+          "p95": 62.503451,
+          "p99": 63.399476,
+          "max": 95.142906
+        },
+        "acquisition_to_detector_completion": {
+          "count": 26860,
+          "p50": 90.553031,
+          "p95": 92.432913,
+          "p99": 94.123908,
+          "max": 125.183935
+        },
+        "detector_start_to_completion": {
+          "count": 26860,
+          "p50": 29.390951,
+          "p95": 31.034549,
+          "p99": 32.639313,
+          "max": 35.037002
+        },
+        "detector_completion_to_observer": {
+          "count": 26860,
+          "p50": 1.752385,
+          "p95": 2.688022,
+          "p99": 3.419141,
+          "max": 50.298406
+        },
+        "preprocess": {
+          "count": 26860,
+          "p50": 3.196865,
+          "p95": 4.101425,
+          "p99": 5.011558,
+          "max": 6.559774
+        },
+        "inference": {
+          "count": 26860,
+          "p50": 19.474335,
+          "p95": 20.450225,
+          "p99": 21.116347,
+          "max": 23.07842
+        },
+        "postprocess": {
+          "count": 26860,
+          "p50": 6.613276,
+          "p95": 7.381702,
+          "p99": 7.608123,
+          "max": 10.913662
+        }
+      },
+      "minutes": [
+        {
+          "minute": 1,
+          "hz": 29.9,
+          "age_ms": {
+            "count": 1794,
+            "p50": 92.332759,
+            "p95": 93.421407,
+            "p99": 94.387351,
+            "max": 96.795239
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 2,
+          "hz": 29.8,
+          "age_ms": {
+            "count": 1788,
+            "p50": 92.410441,
+            "p95": 94.427915,
+            "p99": 95.855715,
+            "max": 98.407579
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 3,
+          "hz": 29.883333333333333,
+          "age_ms": {
+            "count": 1793,
+            "p50": 92.447701,
+            "p95": 93.411051,
+            "p99": 94.548834,
+            "max": 97.339226
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 4,
+          "hz": 29.716666666666665,
+          "age_ms": {
+            "count": 1783,
+            "p50": 92.277269,
+            "p95": 93.120596,
+            "p99": 94.243576,
+            "max": 97.289864
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 5,
+          "hz": 29.733333333333334,
+          "age_ms": {
+            "count": 1784,
+            "p50": 92.482112,
+            "p95": 95.519699,
+            "p99": 97.461018,
+            "max": 99.717437
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 6,
+          "hz": 29.8,
+          "age_ms": {
+            "count": 1788,
+            "p50": 92.522509,
+            "p95": 95.359699,
+            "p99": 96.866485,
+            "max": 140.646038
+          },
+          "over_100_ms": 2,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 7,
+          "hz": 29.85,
+          "age_ms": {
+            "count": 1791,
+            "p50": 92.519902,
+            "p95": 95.336778,
+            "p99": 97.095789,
+            "max": 98.327447
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 8,
+          "hz": 29.8,
+          "age_ms": {
+            "count": 1788,
+            "p50": 92.572982,
+            "p95": 94.909881,
+            "p99": 96.528408,
+            "max": 99.196178
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 9,
+          "hz": 29.916666666666668,
+          "age_ms": {
+            "count": 1795,
+            "p50": 92.296552,
+            "p95": 93.260036,
+            "p99": 94.318996,
+            "max": 95.681378
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 10,
+          "hz": 29.933333333333334,
+          "age_ms": {
+            "count": 1796,
+            "p50": 92.289121,
+            "p95": 93.422999,
+            "p99": 94.404361,
+            "max": 98.282096
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 11,
+          "hz": 29.916666666666668,
+          "age_ms": {
+            "count": 1795,
+            "p50": 92.443456,
+            "p95": 93.522759,
+            "p99": 94.068501,
+            "max": 95.933226
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 12,
+          "hz": 29.866666666666667,
+          "age_ms": {
+            "count": 1792,
+            "p50": 92.433602,
+            "p95": 94.115141,
+            "p99": 96.351647,
+            "max": 98.69318
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 13,
+          "hz": 29.816666666666666,
+          "age_ms": {
+            "count": 1789,
+            "p50": 92.273016,
+            "p95": 93.548986,
+            "p99": 94.885196,
+            "max": 96.702453
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 14,
+          "hz": 29.883333333333333,
+          "age_ms": {
+            "count": 1793,
+            "p50": 92.35021,
+            "p95": 94.449465,
+            "p99": 95.966474,
+            "max": 97.373865
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        },
+        {
+          "minute": 15,
+          "hz": 29.85,
+          "age_ms": {
+            "count": 1791,
+            "p50": 92.480884,
+            "p95": 95.655137,
+            "p99": 97.86481,
+            "max": 127.203976
+          },
+          "over_100_ms": 10,
+          "over_200_ms": 0
+        }
+      ],
+      "observed_camera_generations": 1,
+      "counters": {
+        "received": 26854,
+        "processed": 26854,
+        "rejected": 0,
+        "replaced": 0,
+        "stale": 0,
+        "superseded": 0,
+        "failures": 0,
+        "generation_changes": 0,
+        "overlay_rendered": 0,
+        "overlay_no_consumers": 26854,
+        "overlay_replaced": 0
+      },
+      "status_interval_s": 899.799833521,
+      "model_identity": {
+        "engine_sha256": "d19db593be4b1fee7b1fbb2978069ff9f630354c30588833a57546e3c56982eb",
+        "inference_backend": "tensorrt_cuda:fp16_with_fp32_fallback",
+        "model_id": "yolov8n-coco80-ultralytics-8.3.0-opset17",
+        "model_profile_sha256": "7ee01dbf72a47b96e5277b6a530b97c655398430a8c7f523afd2f34a9867e883",
+        "model_sha256": "3bd80055fc88933446e2d6d4a7ed346caf65f35bd881fd8b2452924d521bf71d"
+      }
+    }
+  },
+  "camera": {
+    "state": "streaming",
+    "backend": "zed-sdk-5.6.0",
+    "native_hz": 30,
+    "compute_cap_hz": 30,
+    "status_interval_s": 899.799977464,
+    "rate": 29.844410616329892,
+    "generations": 1,
+    "counters": {
+      "frames": 26854,
+      "pairs_received": 26854,
+      "sequence_gaps": 278,
+      "rejected_pairs": 0,
+      "clock_discontinuities": 0,
+      "imu_clock_rejected": 0,
+      "image_clock_rejected": 0
+    },
+    "device_counters": {
+      "unmatched_metadata": 0,
+      "overwritten": 0,
+      "sdk_dropped": 139,
+      "native_observed_without_grab": 0,
+      "native_missing_metadata": 278,
+      "pts_wraps": 32,
+      "cadence_disagreements": 139
+    }
+  },
+  "resources": {
+    "gpu_percent": {
+      "count": 892,
+      "p50": 69.0,
+      "p95": 99.0,
+      "p99": 99.0,
+      "max": 99.0
+    },
+    "emc_percent": null,
+    "board_input_mw": {
+      "count": 892,
+      "p50": 17134.0,
+      "p95": 17295.0,
+      "p99": 17708.0,
+      "max": 18028.0
+    },
+    "gpu_temp_c": {
+      "count": 892,
+      "p50": 73.937,
+      "p95": 74.687,
+      "p99": 74.906,
+      "max": 75.375
+    },
+    "ram_mib": {
+      "count": 892,
+      "p50": 2855.0,
+      "p95": 2898.0,
+      "p99": 2903.0,
+      "max": 2904.0
+    },
+    "mean_active_cpu_core_percent": {
+      "count": 892,
+      "p50": 29.5,
+      "p95": 32.375,
+      "p99": 33.625,
+      "max": 36.0
+    }
+  },
+  "dual_readiness": {
+    "common": 26860,
+    "cones_only": 0,
+    "coco_only": 0,
+    "acquisition_to_later_completion_ms": {
+      "count": 26860,
+      "p50": 90.553192,
+      "p95": 92.432913,
+      "p99": 94.123908,
+      "max": 125.183935
+    },
+    "acquisition_to_later_observer_ms": {
+      "count": 26860,
+      "p50": 92.406187,
+      "p95": 94.243576,
+      "p99": 96.124813,
+      "max": 140.646038
+    },
+    "counting_basis": "observed detector arrivals within the common fixed window; edge clipping can affect unmatched counts"
+  },
+  "launch_mode": "zed-both",
+  "private_sdk_pose": {
+    "sdk": {
+      "acquisition_to_grab_return": {
+        "count": 26860,
+        "max_ms": 84.902888,
+        "p50_ms": 50.5975555,
+        "p95_ms": 51.158769,
+        "p99_ms": 52.63931096
+      },
+      "acquisition_to_pack": {
+        "count": 26860,
+        "max_ms": 94.345033,
+        "p50_ms": 60.2375795,
+        "p95_ms": 61.663744799999996,
+        "p99_ms": 62.42773324
+      },
+      "acquisition_to_pose_ready": {
+        "count": 26857,
+        "max_ms": 84.976074,
+        "p50_ms": 50.661436,
+        "p95_ms": 51.2221732,
+        "p99_ms": 52.700915560000006
+      },
+      "area_state": {
+        "3": 26860
+      },
+      "exact_ok_count": 26860,
+      "expected_fusion_valid_count": 26857,
+      "expected_fusion_valid_hz": 29.84111111111111,
+      "fusion_state": {
+        "1": 26857,
+        "7": 3
+      },
+      "get_position_call": {
+        "count": 26860,
+        "max_ms": 0.2113,
+        "p50_ms": 0.018273,
+        "p95_ms": 0.021152,
+        "p99_ms": 0.046081
+      },
+      "grab_call": {
+        "count": 26860,
+        "max_ms": 59.696129,
+        "p50_ms": 23.6611605,
+        "p95_ms": 25.01867835,
+        "p99_ms": 27.12716309
+      },
+      "mode": "vo",
+      "odometry_state": {
+        "0": 26857,
+        "2": 3
+      },
+      "pose_state": {
+        "1": 26860
+      },
+      "rows_in_window": 26860,
+      "sdk_pose_valid_count": 26860
+    },
+    "same_capture_both_detectors": {
+      "count": 26860,
+      "max_ms": 140.646038,
+      "p50_ms": 92.406197,
+      "p95_ms": 94.2436244,
+      "p99_ms": 96.12326897
+    },
+    "same_capture_complete": {
+      "count": 26857,
+      "max_ms": 140.646038,
+      "p50_ms": 92.406222,
+      "p95_ms": 94.2437696,
+      "p99_ms": 96.12334747999999
+    }
+  }
+}

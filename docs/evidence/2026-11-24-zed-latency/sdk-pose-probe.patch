@@ -1,0 +1,176 @@
+--- a/rgbd_camera/src/zed_provider.cpp
++++ b/rgbd_camera/src/zed_provider.cpp
+@@ -15,6 +15,7 @@
+ #include <mutex>
+ #include <sstream>
+ #include <thread>
++#include <vector>
+
+ namespace rgbd_camera {
+ namespace {
+@@ -88,6 +89,97 @@
+   }
+ }
+
++struct LatencyRow {
++  uint64_t sequence = 0, pose_ns = 0;
++  int64_t acquisition_ns = 0, sdk_image_ns = 0, grab_start_ns = 0, received_ns = 0;
++  int64_t pose_start_ns = 0, pose_done_ns = 0, retrieve_done_ns = 0, pack_done_ns = 0;
++  int pose_state = -1, odometry_state = -1, area_state = -1, fusion_state = -1;
++  bool sdk_pose_valid = false;
++};
++
++// Private benchmark probe. The buffer is allocated before capture and written after
++// the worker and SDK session stop. Neither timestamps nor payloads cross to ROS.
++class PoseLatencyProbe {
++ public:
++  void start(sl::Camera& camera, const std::string& generation, bool has_object_bridge) {
++    const char* mode = std::getenv("LUCID_EXPERIMENT_ZED_POSE_MODE");
++    const char* csv = std::getenv("LUCID_EXPERIMENT_ZED_POSE_CSV");
++    if (!mode && !csv) return;
++    if (!mode || !csv || has_object_bridge || !std::filesystem::path(csv).is_absolute() ||
++        std::filesystem::exists(csv))
++      throw std::runtime_error("private pose probe requires one new absolute CSV path and Lucid-only detection");
++    mode_ = mode;
++    if (mode_ != "off" && mode_ != "vo" && mode_ != "vio")
++      throw std::runtime_error("private pose probe mode must be off, vo or vio");
++    if (mode_ != "off") {
++      sl::PositionalTrackingParameters params;
++      params.mode = sl::POSITIONAL_TRACKING_MODE::GEN_3;
++      params.compute_preference = sl::COMPUTE_PREFERENCE::AUTO;
++      params.enable_imu_fusion = mode_ == "vio";
++      params.enable_area_memory = false;
++      params.enable_pose_smoothing = false;
++      params.set_floor_as_origin = false;
++      params.set_gravity_as_origin = false;
++      success(camera.enablePositionalTracking(params),"enable SDK GEN_3 private pose probe");
++      const auto effective = camera.getPositionalTrackingParameters();
++      if (!camera.isPositionalTrackingEnabled() || effective.mode != params.mode ||
++          effective.enable_imu_fusion != params.enable_imu_fusion || effective.enable_area_memory ||
++          !effective.area_file_path.empty() || effective.enable_pose_smoothing || effective.set_floor_as_origin ||
++          effective.set_gravity_as_origin || effective.set_as_static ||
++          effective.compute_preference != params.compute_preference)
++        throw std::runtime_error("private pose probe effective configuration mismatch");
++    }
++    generation_ = generation;
++    rows_.reserve(40000);
++    output_.open(csv);
++    if (!output_) throw std::runtime_error("could not open private pose CSV");
++  }
++
++  bool active() const { return output_.is_open(); }
++
++  void pose(sl::Camera& camera, LatencyRow& row) {
++    if (mode_ == "off") return;
++    sl::Pose value;
++    row.pose_start_ns = monotonic_ns();
++    const auto state = camera.getPosition(value,sl::REFERENCE_FRAME::WORLD);
++    row.pose_done_ns = monotonic_ns();
++    const auto status = camera.getPositionalTrackingStatus();
++    row.pose_ns = value.timestamp.getNanoseconds();
++    row.sdk_pose_valid = value.valid;
++    row.pose_state = static_cast<int>(state);
++    row.odometry_state = static_cast<int>(status.odometry_status);
++    row.area_state = static_cast<int>(status.spatial_memory_status);
++    row.fusion_state = static_cast<int>(status.tracking_fusion_status);
++  }
++
++  void append(const LatencyRow& row) {
++    if (rows_.size() == rows_.capacity())
++      throw std::runtime_error("private pose CSV row limit reached");
++    rows_.push_back(row);
++  }
++
++  void finish() {
++    if (!active()) return;
++    output_ << "mode,generation,sequence,acquisition_ns,sdk_image_ns,grab_start_ns,received_ns,"
++               "pose_start_ns,pose_done_ns,retrieve_done_ns,pack_done_ns,sdk_pose_ns,"
++               "pose_state,odometry_state,area_state,fusion_state,sdk_pose_valid\n";
++    for (const auto& row : rows_) {
++      output_ << mode_ << ',' << generation_ << ',' << row.sequence << ',' << row.acquisition_ns << ','
++              << row.sdk_image_ns << ',' << row.grab_start_ns << ',' << row.received_ns << ','
++              << row.pose_start_ns << ',' << row.pose_done_ns << ',' << row.retrieve_done_ns << ','
++              << row.pack_done_ns << ',' << row.pose_ns << ',' << row.pose_state << ',' << row.odometry_state
++              << ',' << row.area_state << ',' << row.fusion_state << ',' << row.sdk_pose_valid << '\n';
++    }
++    output_.close();
++    if (!output_) throw std::runtime_error("private pose CSV write failed");
++  }
++
++ private:
++  std::string mode_, generation_;
++  std::vector<LatencyRow> rows_;
++  std::ofstream output_;
++};
++
+ class ZedProvider final : public Provider {
+  public:
+   ~ZedProvider() override { try { stop(); } catch (...) {} }
+@@ -139,6 +231,7 @@
+     id.usb_speed=metadata_->speed+" Mb/s";
+     id.clock_domain="linux_monotonic:"+read_identifier("/proc/sys/kernel/random/boot_id");
+     id.generation=read_identifier("/proc/sys/kernel/random/uuid");
++    pose_probe_.start(*camera_,id.generation,bridge_ != nullptr);
+     id.unix_offset_ns=std::chrono::duration_cast<std::chrono::nanoseconds>(
+         std::chrono::system_clock::now().time_since_epoch()).count()-monotonic_ns();
+     worker_=std::thread([this,rate=config.zed_capture_fps] { acquire(rate); });
+@@ -174,6 +267,7 @@
+       throw;
+     }
+     lock_.close();
++    pose_probe_.finish();
+   }
+  private:
+   void acquire(int rate) {
+@@ -185,12 +279,15 @@
+       sl::RuntimeParameters rt;
+       rt.enable_fill_mode=false;
+       rt.measure3D_reference_frame=sl::REFERENCE_FRAME::CAMERA;
++      const bool sample = pose_probe_.active();
+       while (true) {
+         {
+           std::unique_lock<std::mutex> lock(mutex_);
+           cv_.wait(lock,[&] {return stopping_ || !bridge_ || (!pending_ && !delivered_);});
+           if (stopping_) return;
+         }
++        LatencyRow row;
++        if (sample) row.grab_start_ns=monotonic_ns();
+         success(camera_->grab(rt),"ZED grab");
+         const auto received=monotonic_ns();
+         const auto sdk_ns=int64_t(camera_->getTimestamp(sl::TIME_REFERENCE::IMAGE).getNanoseconds());
+@@ -203,8 +300,16 @@
+         const auto stamp=counter.advance(*event,rate);
+         if (last_pts && event->pts<*last_pts) ++wraps;
+         last_pts=event->pts;
++        if (sample) {
++          row.sequence=stamp.sequence;
++          row.acquisition_ns=event->kernel_ns;
++          row.received_ns=received;
++          row.sdk_image_ns=sdk_ns;
++          pose_probe_.pose(*camera_,row);
++        }
+         success(camera_->retrieveImage(left,sl::VIEW::LEFT),"ZED retrieve rectified left");
+         success(camera_->retrieveMeasure(depth,sl::MEASURE::DEPTH),"ZED retrieve optical Z");
++        if (sample) row.retrieve_done_ns=monotonic_ns();
+         auto frame=std::make_unique<Frame>();
+         frame->sequence=frame->depth_sequence=stamp.sequence;
+         frame->acquisition_ns=frame->depth_acquisition_ns=event->kernel_ns;
+@@ -212,6 +317,10 @@
+         frame->clocks.fill({stamp.device_ns,sdk_ns});
+         frame->geometry=geometry_;
+         pack(left,depth,*frame);
++        if (sample) {
++          row.pack_done_ns=monotonic_ns();
++          pose_probe_.append(row);
++        }
+         std::lock_guard<std::mutex> lock(mutex_);
+         if (pending_) ++overwritten;
+         pending_=std::move(frame);
+@@ -229,6 +338,7 @@
+   std::unique_ptr<sl::Camera> camera_;
+   std::unique_ptr<ZedMetadata> metadata_;
+   Geometry geometry_;
++  PoseLatencyProbe pose_probe_;
+   ZedDetectionBridge* bridge_=nullptr;
+   std::unique_ptr<ZedDetection> detection_;
+   std::mutex mutex_;

@@ -1,0 +1,424 @@
+{
+  "identity": {
+    "camera": "oak",
+    "camera_profile": "oak-720p30",
+    "width": 1280,
+    "height": 720,
+    "rgb_camera_fps": 30.0,
+    "source_manifest_sha256": "738a70adb73faff9cc2d594e414c80bd14d68ca467733c4f1502d67835b10d97",
+    "bootstrap_wheel_sha256": {},
+    "odometry_image": "sha256:7b8c7d7304d2856562372130810890d65d407f4aecb6e46e10c5d3cea88385d1",
+    "odometry_source": "4e5512e5a0e5df09811e714ae5f6a9478a516714",
+    "public_odometry": "docker VIO",
+    "power_mode": "NV Power Mode: 15W",
+    "media": "recording and WebRTC Off",
+    "components": {
+      "rgbd_camera": "bce20b83ab6a970badc08b3f22f8ecb1d26497fc",
+      "rgbd_object_detector": "af5efc541b97e8c0fa8311e1e05c9cdae61c1fd1",
+      "robot_runtime": "f8d6abcab9ce3eb709a130478aa892b843140d86",
+      "visual_odometry": "4e5512e5a0e5df09811e714ae5f6a9478a516714"
+    }
+  },
+  "private_evidence_sha256": "f497211961e3b4e61968af811deb3c7c713b6321a21aae981a3acd14e2354e98",
+  "case": "oak-vio-patched",
+  "seconds": 60.0,
+  "basis": "camera capture acquisition timestamp in the backend monotonic convention",
+  "measured_window": "monotonic detector observer arrival",
+  "checks": [
+    "fresh_camera_and_both_detectors",
+    "recording_and_viewer_off"
+  ],
+  "model": {
+    "cones": {
+      "rate": 30.0,
+      "over_100_ms": 0,
+      "over_200_ms": 0,
+      "stages_ms": {
+        "acquisition_to_observer": {
+          "count": 1800,
+          "p50": 71.787619,
+          "p95": 76.970206,
+          "p99": 80.406905,
+          "max": 86.947886
+        },
+        "acquisition_to_sdk_return": {
+          "count": 1800,
+          "p50": 48.871416,
+          "p95": 54.666176,
+          "p99": 56.623731,
+          "max": 64.558678
+        },
+        "sdk_return_to_detector_start": {
+          "count": 1800,
+          "p50": 1.83035,
+          "p95": 2.239192,
+          "p99": 2.472542,
+          "max": 3.007628
+        },
+        "acquisition_to_detector_start": {
+          "count": 1800,
+          "p50": 50.768987,
+          "p95": 56.491888,
+          "p99": 58.381007,
+          "max": 66.35626
+        },
+        "acquisition_to_detector_completion": {
+          "count": 1800,
+          "p50": 69.274396,
+          "p95": 74.490325,
+          "p99": 77.407208,
+          "max": 83.24411
+        },
+        "detector_start_to_completion": {
+          "count": 1800,
+          "p50": 18.628022,
+          "p95": 19.637936,
+          "p99": 20.208222,
+          "max": 21.272186
+        },
+        "detector_completion_to_observer": {
+          "count": 1800,
+          "p50": 2.44147,
+          "p95": 4.157065,
+          "p99": 4.74268,
+          "max": 5.700048
+        },
+        "preprocess": {
+          "count": 1800,
+          "p50": 12.855237,
+          "p95": 13.637049,
+          "p99": 14.22068,
+          "max": 15.251361
+        },
+        "inference": {
+          "count": 1800,
+          "p50": 5.437738,
+          "p95": 8.020363,
+          "p99": 9.73727,
+          "max": 10.51969
+        },
+        "postprocess": {
+          "count": 1800,
+          "p50": 0.419755,
+          "p95": 0.486092,
+          "p99": 0.619855,
+          "max": 0.850677
+        },
+        "exposure_midpoint_to_observer": {
+          "count": 1800,
+          "p50": 86.785619,
+          "p95": 91.968206,
+          "p99": 95.404905,
+          "max": 101.945886
+        },
+        "exposure_midpoint_to_detector_completion": {
+          "count": 1800,
+          "p50": 84.272396,
+          "p95": 89.488325,
+          "p99": 92.405208,
+          "max": 98.24211
+        }
+      },
+      "minutes": [
+        {
+          "minute": 1,
+          "hz": 30.0,
+          "age_ms": {
+            "count": 1800,
+            "p50": 71.787619,
+            "p95": 76.970206,
+            "p99": 80.406905,
+            "max": 86.947886
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        }
+      ],
+      "observed_camera_generations": 1,
+      "counters": {
+        "received": 1794,
+        "processed": 1794,
+        "rejected": 0,
+        "replaced": 0,
+        "stale": 0,
+        "superseded": 0,
+        "failures": 0,
+        "generation_changes": 0,
+        "overlay_rendered": 0,
+        "overlay_no_consumers": 1794,
+        "overlay_replaced": 0
+      },
+      "status_interval_s": 59.799916986,
+      "model_identity": {
+        "engine_sha256": "327b5dbbd8df5b2ccdf49adabb78745b12a9726c8c12ac425ef29349d8083940",
+        "inference_backend": "tensorrt_cuda:fp16_with_fp32_fallback",
+        "model_id": "cones-2024-standard-20260927",
+        "model_profile_sha256": "75ab94e47c585c2af8d4e0e0ca8b9901ac0427ffa281f235e3b62a1e82182648",
+        "model_sha256": "dcf4d911dee975944a3cca895d92803c3181d8dba670759276c4d71901c8040d"
+      }
+    },
+    "coco": {
+      "rate": 30.0,
+      "over_100_ms": 0,
+      "over_200_ms": 0,
+      "stages_ms": {
+        "acquisition_to_observer": {
+          "count": 1800,
+          "p50": 70.892874,
+          "p95": 76.658049,
+          "p99": 79.837421,
+          "max": 91.819058
+        },
+        "acquisition_to_sdk_return": {
+          "count": 1800,
+          "p50": 48.871416,
+          "p95": 54.666176,
+          "p99": 56.623731,
+          "max": 64.558678
+        },
+        "sdk_return_to_detector_start": {
+          "count": 1800,
+          "p50": 1.796077,
+          "p95": 2.181239,
+          "p99": 2.443357,
+          "max": 3.677405
+        },
+        "acquisition_to_detector_start": {
+          "count": 1800,
+          "p50": 50.724391,
+          "p95": 56.438628,
+          "p99": 58.450553,
+          "max": 66.309922
+        },
+        "acquisition_to_detector_completion": {
+          "count": 1800,
+          "p50": 68.463121,
+          "p95": 74.222503,
+          "p99": 77.369699,
+          "max": 89.403061
+        },
+        "detector_start_to_completion": {
+          "count": 1800,
+          "p50": 17.569852,
+          "p95": 20.221887,
+          "p99": 23.498802,
+          "max": 25.771404
+        },
+        "detector_completion_to_observer": {
+          "count": 1800,
+          "p50": 2.116982,
+          "p95": 4.924605,
+          "p99": 5.744209,
+          "max": 7.03349
+        },
+        "preprocess": {
+          "count": 1800,
+          "p50": 3.334324,
+          "p95": 4.504626,
+          "p99": 5.344103,
+          "max": 6.594247
+        },
+        "inference": {
+          "count": 1800,
+          "p50": 6.730283,
+          "p95": 8.840863,
+          "p99": 10.496105,
+          "max": 11.146554
+        },
+        "postprocess": {
+          "count": 1800,
+          "p50": 7.394811,
+          "p95": 9.148807,
+          "p99": 9.649684,
+          "max": 10.008637
+        },
+        "exposure_midpoint_to_observer": {
+          "count": 1800,
+          "p50": 85.890874,
+          "p95": 91.656049,
+          "p99": 94.835421,
+          "max": 106.817058
+        },
+        "exposure_midpoint_to_detector_completion": {
+          "count": 1800,
+          "p50": 83.461121,
+          "p95": 89.220503,
+          "p99": 92.367699,
+          "max": 104.401061
+        }
+      },
+      "minutes": [
+        {
+          "minute": 1,
+          "hz": 30.0,
+          "age_ms": {
+            "count": 1800,
+            "p50": 70.892874,
+            "p95": 76.658049,
+            "p99": 79.837421,
+            "max": 91.819058
+          },
+          "over_100_ms": 0,
+          "over_200_ms": 0
+        }
+      ],
+      "observed_camera_generations": 1,
+      "counters": {
+        "received": 1794,
+        "processed": 1794,
+        "rejected": 0,
+        "replaced": 0,
+        "stale": 0,
+        "superseded": 0,
+        "failures": 0,
+        "generation_changes": 0,
+        "overlay_rendered": 0,
+        "overlay_no_consumers": 1794,
+        "overlay_replaced": 0
+      },
+      "status_interval_s": 59.800053085,
+      "model_identity": {
+        "engine_sha256": "e3ec4ed435e31f651a94342c76bd42f77a0a309fd9521637c1156783a6143ec9",
+        "inference_backend": "tensorrt_cuda:fp16_with_fp32_fallback",
+        "model_id": "yolov8n-coco80-ultralytics-8.3.0-opset17",
+        "model_profile_sha256": "7ee01dbf72a47b96e5277b6a530b97c655398430a8c7f523afd2f34a9867e883",
+        "model_sha256": "3bd80055fc88933446e2d6d4a7ed346caf65f35bd881fd8b2452924d521bf71d"
+      }
+    }
+  },
+  "camera": {
+    "state": "streaming",
+    "backend": "depthai-3.12.1",
+    "native_hz": null,
+    "compute_cap_hz": null,
+    "status_interval_s": 59.799878104,
+    "rate": 30.000061151964115,
+    "generations": 1,
+    "counters": {
+      "frames": 1794,
+      "pairs_received": 1794,
+      "sequence_gaps": 0,
+      "rejected_pairs": 0,
+      "clock_discontinuities": 0,
+      "imu_clock_rejected": 0,
+      "image_clock_rejected": 0
+    },
+    "device_counters": {}
+  },
+  "resources": {
+    "gpu_percent": {
+      "count": 57,
+      "p50": 32.0,
+      "p95": 66.0,
+      "p99": 66.0,
+      "max": 66.0
+    },
+    "emc_percent": null,
+    "board_input_mw": {
+      "count": 57,
+      "p50": 9596.0,
+      "p95": 10080.0,
+      "p99": 10281.0,
+      "max": 10281.0
+    },
+    "gpu_temp_c": {
+      "count": 57,
+      "p50": 61.656,
+      "p95": 61.937,
+      "p99": 62.031,
+      "max": 62.031
+    },
+    "ram_mib": {
+      "count": 57,
+      "p50": 3052.0,
+      "p95": 3071.0,
+      "p99": 3077.0,
+      "max": 3077.0
+    },
+    "mean_active_cpu_core_percent": {
+      "count": 57,
+      "p50": 34.125,
+      "p95": 37.5,
+      "p99": 38.125,
+      "max": 38.125
+    }
+  },
+  "public_odometry": {
+    "rate": 30.0,
+    "exposure_midpoint_to_observer_ms": {
+      "count": 1800,
+      "p50": 43.833207,
+      "p95": 52.558569,
+      "p99": 56.19213,
+      "max": 61.364944
+    },
+    "historical_fixture_cone_bracket_fraction": 0.9994444444444445,
+    "historical_fixture_joint_readiness_ms": {
+      "count": 1799,
+      "p50": 86.785885,
+      "p95": 92.013587,
+      "p99": 95.469039,
+      "max": 101.945886
+    }
+  },
+  "dual_readiness": {
+    "common": 1800,
+    "cones_only": 0,
+    "coco_only": 0,
+    "acquisition_to_later_completion_ms": {
+      "count": 1800,
+      "p50": 69.543899,
+      "p95": 75.51165,
+      "p99": 77.905697,
+      "max": 89.403061
+    },
+    "acquisition_to_later_observer_ms": {
+      "count": 1800,
+      "p50": 72.632613,
+      "p95": 78.03297,
+      "p99": 81.218291,
+      "max": 91.819058
+    },
+    "counting_basis": "observed detector arrivals within the common fixed window; edge clipping can affect unmatched counts"
+  },
+  "launch_mode": "oak-both-vio",
+  "public_vio": {
+    "poses": {
+      "count": 1800,
+      "hz": 30.0,
+      "maximum_ms": 61.364944,
+      "minutes": [
+        {
+          "count": 1800,
+          "maximum_ms": 61.364944,
+          "minute": 0,
+          "p95_ms": 52.558569
+        }
+      ],
+      "over_100ms": 0,
+      "over_200ms": 0,
+      "p50_ms": 43.833207,
+      "p95_ms": 52.558569,
+      "p99_ms": 56.19213
+    },
+    "joints": {
+      "count": 1799,
+      "hz": 29.983333333333334,
+      "maximum_ms": 101.945886,
+      "minutes": [
+        {
+          "count": 1798,
+          "maximum_ms": 101.945886,
+          "minute": 0,
+          "p95_ms": 92.013587
+        }
+      ],
+      "over_100ms": 3,
+      "over_200ms": 0,
+      "p50_ms": 86.785885,
+      "p95_ms": 92.013587,
+      "p99_ms": 95.469039
+    },
+    "joint_fraction": 0.9994444444444445
+  }
+}
