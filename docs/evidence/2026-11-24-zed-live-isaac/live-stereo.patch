@@ -1,0 +1,470 @@
+--- a/rgbd_camera/CMakeLists.txt
++++ b/rgbd_camera/CMakeLists.txt
+@@ -10,6 +10,7 @@
+ find_package(sensor_msgs REQUIRED)
+ find_package(tf2 REQUIRED)
+ find_package(tf2_ros REQUIRED)
++find_package(tf2_geometry_msgs REQUIRED)
+ find_package(rgbd_camera_interfaces 0.4.0 REQUIRED)
+ find_package(OpenSSL REQUIRED)
+ find_package(Threads REQUIRED)
+@@ -56,7 +57,8 @@
+   add_library(rgbd_camera_zed SHARED src/zed_provider.cpp src/zed_uvc.cpp src/zed_detection.cpp)
+   target_include_directories(rgbd_camera_zed SYSTEM PRIVATE ${ZED_HEADERS} ${CUDAToolkit_INCLUDE_DIRS})
+   target_link_libraries(rgbd_camera_zed PUBLIC rgbd_camera_core PRIVATE ${ZED_LIBRARY} Threads::Threads)
+-  ament_target_dependencies(rgbd_camera_zed PUBLIC rgbd_camera_interfaces rclcpp)
++  ament_target_dependencies(rgbd_camera_zed PUBLIC rgbd_camera_interfaces rclcpp
++    sensor_msgs tf2 tf2_ros tf2_geometry_msgs)
+   target_link_libraries(rgbd_camera_providers PRIVATE rgbd_camera_zed)
+   target_compile_definitions(rgbd_camera_providers PRIVATE RGBD_CAMERA_HAS_ZED)
+   list(APPEND backend_targets rgbd_camera_zed)
+--- a/rgbd_camera/src/zed_provider.cpp
++++ b/rgbd_camera/src/zed_provider.cpp
+@@ -15,6 +15,8 @@
+ #include <mutex>
+ #include <sstream>
+ #include <thread>
++
++#include "zed_isaac_live.hpp"
+
+ namespace rgbd_camera {
+ namespace {
+@@ -141,6 +143,14 @@
+     id.generation=read_identifier("/proc/sys/kernel/random/uuid");
+     id.unix_offset_ns=std::chrono::duration_cast<std::chrono::nanoseconds>(
+         std::chrono::system_clock::now().time_since_epoch()).count()-monotonic_ns();
++    const char* probe_mode=std::getenv("LUCID_EXPERIMENT_STEREO_MODE");
++    const char* probe_output=std::getenv("LUCID_EXPERIMENT_STEREO_OUTPUT");
++    if (probe_mode || probe_output) {
++      if (!probe_mode || !probe_output || bridge_ || config.zed_capture_fps != 30 ||
++          config.zed_depth_mode != "NEURAL" || config.zed_depth_device != "GPU")
++        throw std::runtime_error("private live stereo requires NEURAL GPU 720p30 and Lucid detection");
++      isaac_=std::make_unique<isaac_experiment::LiveStereo>(info,id.generation,probe_mode,probe_output);
++    }
+     worker_=std::thread([this,rate=config.zed_capture_fps] { acquire(rate); });
+     return id;
+   }
+@@ -174,6 +184,7 @@
+       throw;
+     }
+     lock_.close();
++    if (isaac_) isaac_->finish();
+   }
+  private:
+   void acquire(int rate) {
+@@ -195,6 +206,7 @@
+         const auto received=monotonic_ns();
+         const auto sdk_ns=int64_t(camera_->getTimestamp(sl::TIME_REFERENCE::IMAGE).getNanoseconds());
+         auto event=metadata_->match(sdk_ns);
++        if (isaac_) isaac_->poll_imu(*camera_,sdk_ns);
+         if (!event) {
+           std::lock_guard<std::mutex> lock(mutex_);
+           diagnostic_="ZED unmatched_metadata="+std::to_string(++unmatched);
+@@ -212,18 +224,22 @@
+         frame->clocks.fill({stamp.device_ns,sdk_ns});
+         frame->geometry=geometry_;
+         pack(left,depth,*frame);
+-        std::lock_guard<std::mutex> lock(mutex_);
+-        if (pending_) ++overwritten;
+-        pending_=std::move(frame);
+-        diagnostic_="zed_native_hz="+std::to_string(rate)+" compute_cap_hz=30 unmatched_metadata="+
+-            std::to_string(unmatched)+" overwritten="+std::to_string(overwritten)+
+-            " sdk_dropped="+std::to_string(camera_->getFrameDroppedCount())+
+-            " native_observed_without_grab="+std::to_string(metadata_->matched_intervals_without_grab())+
+-            " native_missing_metadata="+std::to_string(metadata_->missing_metadata_intervals())+
+-            " pts_wraps="+std::to_string(wraps)+" cadence_disagreements="+std::to_string(counter.cadence_disagreements());
++        {
++          std::lock_guard<std::mutex> lock(mutex_);
++          if (pending_) ++overwritten;
++          pending_=std::move(frame);
++          diagnostic_="zed_native_hz="+std::to_string(rate)+" compute_cap_hz=30 unmatched_metadata="+
++              std::to_string(unmatched)+" overwritten="+std::to_string(overwritten)+
++              " sdk_dropped="+std::to_string(camera_->getFrameDroppedCount())+
++              " native_observed_without_grab="+std::to_string(metadata_->matched_intervals_without_grab())+
++              " native_missing_metadata="+std::to_string(metadata_->missing_metadata_intervals())+
++              " pts_wraps="+std::to_string(wraps)+" cadence_disagreements="+std::to_string(counter.cadence_disagreements());
++        }
++        if (isaac_) isaac_->collect(*camera_,stamp.sequence,sdk_ns,event->kernel_ns,received);
+       }
+     } catch (...) { std::lock_guard<std::mutex> lock(mutex_); fault_=std::current_exception(); }
+   }
++  std::unique_ptr<isaac_experiment::LiveStereo> isaac_;
+   DeviceLock lock_;
+   ZedSensorBinding sensor_;
+   std::unique_ptr<sl::Camera> camera_;
+--- /dev/null
++++ b/rgbd_camera/src/zed_isaac_live.hpp
+@@ -0,0 +1,373 @@
++// Copyright (c) 2026 Paul N. Beuchat. MIT License.
++// Private benchmark input for one ZED provider and one Isaac process.
++#pragma once
++
++#include <rclcpp/rclcpp.hpp>
++#include <sensor_msgs/msg/camera_info.hpp>
++#include <sensor_msgs/msg/image.hpp>
++#include <sensor_msgs/msg/imu.hpp>
++#include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
++#include <tf2_ros/static_transform_broadcaster.hpp>
++
++#include <algorithm>
++#include <array>
++#include <cstdlib>
++#include <deque>
++#include <filesystem>
++#include <fstream>
++#include <iomanip>
++#include <iostream>
++#include <limits>
++
++namespace rgbd_camera::isaac_experiment {
++using CameraInfo = sensor_msgs::msg::CameraInfo;
++using Image = sensor_msgs::msg::Image;
++using Imu = sensor_msgs::msg::Imu;
++using Stamp = builtin_interfaces::msg::Time;
++using TransformStamped = geometry_msgs::msg::TransformStamped;
++constexpr uint64_t second = 1000000000;
++constexpr uint64_t startup_ns = second / 4;
++constexpr double rad_per_degree = 0.017453292519943295;
++constexpr char body[] = "zed_svo_body";
++constexpr char imu_frame[] = "zed_svo_imu";
++constexpr std::array<const char*, 2> eyes{"zed_svo_left_optical", "zed_svo_right_optical"};
++const tf2::Transform body_from_left(tf2::Quaternion(-0.5, 0.5, -0.5, 0.5));
++
++inline void check(bool condition, const char* message) {
++  if (!condition) throw std::runtime_error(message);
++}
++
++inline Stamp ros_stamp(uint64_t ns) {
++  check(ns > 0 && ns / second <= std::numeric_limits<int32_t>::max(), "invalid live SDK timestamp");
++  Stamp stamp;
++  stamp.sec = static_cast<int32_t>(ns / second);
++  stamp.nanosec = static_cast<uint32_t>(ns % second);
++  return stamp;
++}
++
++inline tf2::Transform transform_in_metres(const sl::Transform& source) {
++  // The live RGB-D provider opens the SDK with MILLIMETER units.
++  const auto t = source.getTranslation();
++  const auto q = source.getOrientation();
++  const tf2::Quaternion rotation(q.x, q.y, q.z, q.w);
++  check(std::isfinite(t.x) && std::isfinite(t.y) && std::isfinite(t.z) &&
++        std::abs(rotation.length2() - 1.0) < 0.01, "invalid live SDK rigid transform");
++  return tf2::Transform(rotation.normalized(), tf2::Vector3(t.x / 1000.0, t.y / 1000.0, t.z / 1000.0));
++}
++
++inline TransformStamped child_tf(const char* frame, const tf2::Transform& transform) {
++  TransformStamped message;
++  message.header.frame_id = body;
++  message.child_frame_id = frame;
++  message.transform = tf2::toMsg(transform);
++  return message;
++}
++
++inline CameraInfo camera_info(const sl::CameraParameters& cal, const char* frame, double baseline) {
++  check(cal.image_size.width == 1280 && cal.image_size.height == 720 &&
++        std::isfinite(cal.fx) && std::isfinite(cal.fy) && cal.fx > 0 && cal.fy > 0 &&
++        std::isfinite(cal.cx) && std::isfinite(cal.cy), "invalid live rectified SDK intrinsics");
++  CameraInfo message;
++  message.header.frame_id = frame;
++  message.width = cal.image_size.width;
++  message.height = cal.image_size.height;
++  message.distortion_model = "plumb_bob";
++  message.d.assign(5, 0.0);
++  message.k = {cal.fx, 0, cal.cx, 0, cal.fy, cal.cy, 0, 0, 1};
++  message.r = {1, 0, 0, 0, 1, 0, 0, 0, 1};
++  message.p = {cal.fx, 0, cal.cx, -static_cast<double>(cal.fx) * baseline,
++               0, cal.fy, cal.cy, 0, 0, 0, 1, 0};
++  return message;
++}
++
++inline bool finite(const sl::float3& v) {
++  return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
++}
++
++class LiveStereo {
++ public:
++  LiveStereo(const sl::CameraInformation& metadata, std::string generation, std::string mode,
++             const std::filesystem::path& directory)
++      : generation_(std::move(generation)), mode_(std::move(mode)),
++        directory_(directory), rows_(new Row[45000]) {
++    check(mode_ == "off" || mode_ == "feed" || mode_ == "vo" || mode_ == "vio",
++          "expected private overlay mode off, feed, vo or vio");
++    check(directory_.is_absolute() && std::filesystem::is_directory(directory_) && std::filesystem::is_empty(directory_),
++          "expected an empty absolute stereo ledger directory");
++    if (mode_ == "off") return;
++
++    const auto& cal = metadata.camera_configuration.calibration_parameters;
++    const auto left_from_right = transform_in_metres(cal.stereo_transform);
++    const auto baseline = cal.getCameraBaseline() / 1000.0;
++    check(std::isfinite(baseline) && baseline > 0 &&
++          (left_from_right.getOrigin() - tf2::Vector3(baseline, 0, 0)).length() < 0.0001 &&
++          left_from_right.getRotation().getAngleShortestPath() < 0.001,
++          "unexpected live rectified stereo transform");
++    info_ = {camera_info(cal.left_cam, eyes[0], 0), camera_info(cal.right_cam, eyes[1], baseline)};
++    const std::vector<TransformStamped> transforms{
++      child_tf(eyes[0], body_from_left), child_tf(eyes[1], body_from_left * left_from_right),
++      child_tf(imu_frame, body_from_left * transform_in_metres(metadata.sensors_configuration.camera_imu_transform))};
++    std::ofstream calibration(directory_ / "calibration.csv");
++    calibration.exceptions(std::ios::badbit | std::ios::failbit);
++    calibration << std::setprecision(17)
++                << "frame,width,height,fx,fy,cx,cy,tx,x_m,y_m,z_m,qx,qy,qz,qw\n";
++    for (size_t i = 0; i < info_.size(); ++i) {
++      const auto& m = info_[i];
++      const auto& t = transforms[i].transform.translation;
++      const auto& q = transforms[i].transform.rotation;
++      calibration << eyes[i] << ',' << m.width << ',' << m.height << ',' << m.k[0] << ',' << m.k[4] << ','
++                  << m.k[2] << ',' << m.k[5] << ',' << m.p[3] << ',' << t.x << ',' << t.y << ',' << t.z
++                  << ',' << q.x << ',' << q.y << ',' << q.z << ',' << q.w << '\n';
++    }
++    const auto& t = transforms.back().transform.translation;
++    const auto& q = transforms.back().transform.rotation;
++    calibration << imu_frame << ",,,,,,,," << t.x << ',' << t.y << ',' << t.z
++                << ',' << q.x << ',' << q.y << ',' << q.z << ',' << q.w << '\n';
++
++    auto options = rclcpp::NodeOptions().use_global_arguments(false).enable_rosout(false)
++                                      .start_parameter_services(false).start_parameter_event_publisher(false);
++    node_ = std::make_shared<rclcpp::Node>("live_stereo", "/zed_svo_experiment", options);
++    const auto qos = rclcpp::QoS(64).reliable();
++    for (size_t i = 0; i < eyes.size(); ++i) {
++      images_[i] = node_->create_publisher<Image>("visual_slam/image_" + std::to_string(i), qos);
++      infos_[i] = node_->create_publisher<CameraInfo>("visual_slam/camera_info_" + std::to_string(i), qos);
++    }
++    if (mode_ == "vio") imu_ = node_->create_publisher<Imu>("visual_slam/imu", qos);
++    rig_ = std::make_unique<tf2_ros::StaticTransformBroadcaster>(*node_);
++    rig_->sendTransform(transforms);
++    std::clog << "private stereo topics " << images_[0]->get_topic_name() << " "
++              << images_[1]->get_topic_name() << '\n';
++    sender_ = std::thread([this] { send(); });
++  }
++
++  ~LiveStereo() {
++    try { finish(); } catch (const std::exception& error) {
++      std::cerr << "private live stereo finalization: " << error.what() << '\n';
++    }
++  }
++
++  // The SDK returns the live IMU samples accumulated since the previous grab.
++  // Retain ahead-of-pair samples until the next pair to preserve stamp order.
++  void poll_imu(sl::Camera& camera, uint64_t image_ns) {
++    if (!imu_) return;
++    batch_.clear();
++    const auto rc = camera.getSensorsDataBatch(batch_);
++    if (rc != sl::ERROR_CODE::SUCCESS) {
++      ++imu_batch_errors_;
++      return;
++    }
++    ++imu_batches_;
++    for (const auto& sensor : batch_) {
++      ++imu_samples_;
++      const auto& v = sensor.imu;
++      const uint64_t ns = v.timestamp.getNanoseconds();
++      if (!v.is_available || ns == 0 || ns + 3 * second < image_ns ||
++          ns > image_ns + second || !finite(v.angular_velocity) || !finite(v.linear_acceleration)) {
++        ++imu_invalid_;
++        continue;
++      }
++      if (ns <= imu_previous_) {
++        if (ns == imu_previous_) ++imu_duplicate_;
++        else ++imu_regressed_;
++        continue;
++      }
++      imu_previous_ = ns;
++      if (pending_imu_.size() == 1536) {
++        ++imu_overflow_;
++        pending_imu_.pop_front();
++      }
++      Imu message;
++      message.header.frame_id = imu_frame;
++      message.header.stamp = ros_stamp(ns);
++      message.orientation_covariance[0] = -1;
++      message.angular_velocity.x = v.angular_velocity.x * rad_per_degree;
++      message.angular_velocity.y = v.angular_velocity.y * rad_per_degree;
++      message.angular_velocity.z = v.angular_velocity.z * rad_per_degree;
++      message.linear_acceleration.x = v.linear_acceleration.x;
++      message.linear_acceleration.y = v.linear_acceleration.y;
++      message.linear_acceleration.z = v.linear_acceleration.z;
++      pending_imu_.emplace_back(ns, std::move(message));
++    }
++  }
++
++  void collect(sl::Camera& camera, uint64_t sequence, uint64_t image_ns,
++               uint64_t acquisition_ns, uint64_t received_ns) {
++    check(row_count_ < 45000, "private stereo ledger row bound exceeded");
++    Row& row = rows_[row_count_++];
++    row = {sequence, image_ns, acquisition_ns, received_ns, 0};
++    if (mode_ == "off") return;
++
++    if (!subscriber_ready_) {
++      for (size_t i = 0; i < eyes.size(); ++i)
++        if (mode_ != "feed" && (!images_[i]->get_subscription_count() || !infos_[i]->get_subscription_count())) return;
++      if (imu_ && !imu_->get_subscription_count()) return;
++      subscriber_ready_ = true;
++      std::clog << "private stereo publishers ready for " << mode_ << '\n';
++    }
++
++    {
++      std::lock_guard<std::mutex> guard(mutex_);
++      if (fault_) std::rethrow_exception(fault_);
++      if (packets_.size() == 4) {
++        ++queue_dropped_;
++        return;
++      }
++    }
++
++    Packet packet;
++    packet.row = &row;
++    const std::array<sl::VIEW, 2> views{sl::VIEW::LEFT_GRAY, sl::VIEW::RIGHT_GRAY};
++    for (size_t i = 0; i < eyes.size(); ++i) {
++      const auto rc = camera.retrieveImage(gray_[i], views[i]);
++      if (rc != sl::ERROR_CODE::SUCCESS)
++        throw std::runtime_error(std::string("retrieve live rectified mono8: ") + sl::toString(rc).c_str());
++      const auto& src = gray_[i];
++      check(src.getDataType() == sl::MAT_TYPE::U8_C1 && src.getWidth() == info_[i].width &&
++            src.getHeight() == info_[i].height, "live mono8 frame and calibration differ");
++      auto message = std::make_unique<Image>();
++      message->header.frame_id = eyes[i];
++      message->header.stamp = ros_stamp(image_ns);
++      message->encoding = "mono8";
++      message->width = info_[i].width;
++      message->height = info_[i].height;
++      message->step = message->width;
++      const auto stride = src.getStepBytes(sl::MEM::CPU);
++      const auto* bytes = src.getPtr<sl::uchar1>(sl::MEM::CPU);
++      check(bytes && stride >= message->width, "invalid live mono8 buffer");
++      message->data.resize(static_cast<size_t>(message->width) * message->height);
++      if (stride == message->width) {
++        std::copy_n(bytes, message->data.size(), message->data.begin());
++      } else {
++        for (size_t y = 0; y < message->height; ++y)
++          std::copy_n(bytes + y * stride, message->width, message->data.begin() + y * message->step);
++      }
++      packet.images[i] = std::move(message);
++    }
++    while (!pending_imu_.empty() && pending_imu_.front().first <= image_ns) {
++      packet.imu.push_back(std::move(pending_imu_.front()));
++      pending_imu_.pop_front();
++    }
++    {
++      std::lock_guard<std::mutex> guard(mutex_);
++      packets_.push_back(std::move(packet));
++    }
++    cv_.notify_one();
++  }
++
++  void finish() {
++    if (finished_) return;
++    finished_ = true;
++    {
++      std::lock_guard<std::mutex> guard(mutex_);
++      stopping_ = true;
++    }
++    cv_.notify_one();
++    if (sender_.joinable()) sender_.join();
++    std::ofstream frames(directory_ / "stereo.csv");
++    frames.exceptions(std::ios::badbit | std::ios::failbit);
++    frames << "generation,sequence,sdk_image_ns,acquisition_ns,received_ns,stereo_submit_ns\n";
++    for (size_t i = 0; i < row_count_; ++i) {
++      const auto& row = rows_[i];
++      frames << generation_ << ',' << row.sequence << ',' << row.image_ns << ',' << row.acquisition_ns
++             << ',' << row.received_ns << ',' << row.submit_ns << '\n';
++    }
++    frames.close();
++    const auto count = checked_close_imu();
++    std::ofstream summary(directory_ / "stereo_summary.csv");
++    summary.exceptions(std::ios::badbit | std::ios::failbit);
++    summary << "mode,matched_grabs,stereo_sent,queue_dropped,imu_batches,imu_batch_errors,imu_samples,imu_sent,"
++               "imu_invalid,imu_duplicate,imu_regressed,imu_overflow,imu_pending,imu_max_gap_ns,imu_first_ns,imu_last_ns\n"
++            << mode_ << ',' << row_count_ << ',' << stereo_sent_ << ',' << queue_dropped_ << ',' << imu_batches_ << ','
++            << imu_batch_errors_ << ',' << imu_samples_ << ',' << count << ',' << imu_invalid_ << ',' << imu_duplicate_
++            << ',' << imu_regressed_ << ',' << imu_overflow_ << ',' << pending_imu_.size() << ',' << imu_max_gap_ns_
++            << ',' << imu_first_ns_ << ',' << imu_last_ns_ << '\n';
++    summary.close();
++    if (fault_) std::rethrow_exception(fault_);
++  }
++
++ private:
++  struct Row {
++    uint64_t sequence, image_ns, acquisition_ns, received_ns, submit_ns;
++  };
++  using TimedImu = std::pair<uint64_t, Imu>;
++  struct Packet {
++    Row* row = nullptr;
++    std::array<Image::UniquePtr, 2> images;
++    std::vector<TimedImu> imu;
++  };
++
++  size_t checked_close_imu() const {
++    if (!imu_) return 0;
++    std::ofstream out(directory_ / "imu.csv");
++    out.exceptions(std::ios::badbit | std::ios::failbit);
++    out << "imu_ns\n";
++    for (const auto ns : imu_ledger_) out << ns << '\n';
++    out.close();
++    return imu_ledger_.size();
++  }
++
++  void send() {
++    try {
++      if (imu_) imu_ledger_.reserve(500000);
++      uint64_t ready_after = 0;
++      while (true) {
++        Packet packet;
++        {
++          std::unique_lock<std::mutex> guard(mutex_);
++          cv_.wait(guard, [this] { return stopping_ || !packets_.empty(); });
++          if (packets_.empty()) return;
++          packet = std::move(packets_.front());
++          packets_.pop_front();
++        }
++        if (!rclcpp::ok()) return;
++        for (const auto& [ns, sample] : packet.imu) {
++          check(imu_ledger_.size() < 500000, "private IMU ledger row bound exceeded");
++          imu_->publish(sample);
++          imu_ledger_.push_back(ns);
++          if (imu_last_ns_) imu_max_gap_ns_ = std::max(imu_max_gap_ns_, ns - imu_last_ns_);
++          if (!imu_first_ns_) imu_first_ns_ = ns;
++          imu_last_ns_ = ns;
++        }
++        if (imu_ && !imu_first_ns_) continue;
++        if (!ready_after) ready_after = packet.row->image_ns + startup_ns;
++        for (size_t i = 0; i < eyes.size(); ++i) {
++          info_[i].header.stamp = packet.images[i]->header.stamp;
++          infos_[i]->publish(info_[i]);
++        }
++        if (packet.row->image_ns < ready_after) continue;
++        for (size_t i = 0; i < eyes.size(); ++i)
++          images_[i]->publish(std::move(packet.images[i]));
++        packet.row->submit_ns = monotonic_ns();
++        ++stereo_sent_;
++      }
++    } catch (...) {
++      std::lock_guard<std::mutex> guard(mutex_);
++      fault_ = std::current_exception();
++    }
++  }
++
++  const std::string generation_, mode_;
++  const std::filesystem::path directory_;
++  std::unique_ptr<Row[]> rows_;
++  size_t row_count_ = 0;
++  std::mutex mutex_;
++  std::condition_variable cv_;
++  bool stopping_ = false, finished_ = false, subscriber_ready_ = false;
++  std::exception_ptr fault_;
++  std::thread sender_;
++  rclcpp::Node::SharedPtr node_;
++  std::unique_ptr<tf2_ros::StaticTransformBroadcaster> rig_;
++  rclcpp::Publisher<Imu>::SharedPtr imu_;
++  std::array<CameraInfo, 2> info_;
++  std::array<rclcpp::Publisher<Image>::SharedPtr, 2> images_;
++  std::array<rclcpp::Publisher<CameraInfo>::SharedPtr, 2> infos_;
++  std::array<sl::Mat, 2> gray_;
++  std::vector<sl::SensorsData> batch_;
++  std::deque<TimedImu> pending_imu_;
++  std::deque<Packet> packets_;
++  std::vector<uint64_t> imu_ledger_;
++  size_t stereo_sent_ = 0, queue_dropped_ = 0, imu_batches_ = 0, imu_batch_errors_ = 0, imu_samples_ = 0;
++  size_t imu_invalid_ = 0, imu_duplicate_ = 0, imu_regressed_ = 0, imu_overflow_ = 0;
++  uint64_t imu_previous_ = 0, imu_max_gap_ns_ = 0, imu_first_ns_ = 0, imu_last_ns_ = 0;
++};
++}  // namespace rgbd_camera::isaac_experiment

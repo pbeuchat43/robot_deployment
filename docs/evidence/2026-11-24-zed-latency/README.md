@@ -49,6 +49,8 @@ All 26,860 VO rows and 26,757 VIO rows carried a valid exact-image pose with an 
 
 The stationary bench measures processing and delivery under these conditions. Tracking accuracy, metric scale and motion performance require a separate trajectory reference. Public ZED VO/VIO remains Off under the production exposure-midpoint contract.
 
+A subsequent live ZED experiment ran native Isaac VO and VIO with the same NEURAL depth and both detectors for 900 seconds each. It used the SDK stereo-pair timestamp and matched every submitted pair to a successful pose. [Live Isaac latency and throughput comparison](../2026-11-24-zed-live-isaac/README.md)
+
 ## Same-host reference cameras
 
 All four reference runs used the same 720p30 RGB setting, both TensorRT detectors, and no recording or viewing. Detector age ends at the external ROS observer. Dual readiness is the later arrival of two results with the same capture identity. For public Isaac VIO the cone/pose readiness column waits for pose samples bracketing the cone capture, using the existing 50 ms maximum bracket. Its start event follows each provider's exposure timing contract. The ZED uses its verified USB start-of-exposure event.
