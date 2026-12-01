@@ -23,7 +23,7 @@
     },
     "visual_odometry": {
       "url": "https://github.com/pbeuchat43/visual_odometry.git",
-      "commit": "45b1d9065abbf7efa75ad25e7f4e1cb2b7795f72"
+      "commit": "95b4a3cb92b80d63de77e725bcb1860053f7a66d"
     }
   },
   "dependencies": {
