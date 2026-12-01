@@ -80,6 +80,17 @@ class OdometryTests(unittest.TestCase):
             validate_parameters(dict(camera=dict(width=640, height=360, fps=35.),
                                      detector_cones={}, detector_coco={}, combined_overlay={}))
 
+    def test_capture_gravity_requires_an_instrumented_estimator_artifact(self):
+        graph, release = self.installed()
+        def config():
+            return effective(graph, release, 'd455-camera-vio', check_artifacts=False)['odometry']['config']
+        self.assertNotIn('gravity_source', config())
+        path = release / 'visual-odometry/manifest.json'
+        manifest = json.loads(path.read_text())
+        manifest['instrumented_wrapper'] = {'wrapper_commit': 'a' * 40, 'patch_sha256': 'b' * 64}
+        path.write_text(json.dumps(manifest))
+        self.assertEqual(config()['gravity_source'], 'native')
+
     def test_backend_and_camera_revision_mismatch_fail_preparation(self):
         graph, release = self.installed()
         manifest = release / 'visual-odometry/manifest.json'

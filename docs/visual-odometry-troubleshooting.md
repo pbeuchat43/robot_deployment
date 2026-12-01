@@ -91,3 +91,12 @@ run until ownership is reconciled; do not start a replacement to hide uncertaint
 See the [integration design](design/2026-11-12-visual-odometry.md) and
 [implementation plan](plans/2026-11-12-visual-odometry.md). Original raw traces,
 failed attempts and private recordings remain outside public source control.
+
+## Capture-associated gravity on D455
+
+Rebuild the camera, odometry and policy-facing ROS participants against the
+selected interface versions when using Estimate schema 2. A stock ROS estimator
+reports unknown gravity telemetry. A prepared release whose manifest identifies
+the instrumented wrapper selects `gravity_source=native`, which reports each
+successful VIO query and the capture ID of the first positive query. The
+estimator mode and the native-prefix or Docker execution choice remain independent.

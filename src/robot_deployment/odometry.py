@@ -55,6 +55,8 @@ def configure(graph, release, camera, mode, mount, *, check_available):
                   camera_node=namespace + '/camera', executor='single' if camera['backend'] == 'realsense' else 'multi',
                   frames=dict(body=mount['child_frame'], odom='odom', left=camera['left_frame'], right=camera['right_frame'], imu=camera['imu_frame']),
                   preset_sha256=value['preset_sha256'], backend_identity=value['image'] if value['backend'] == 'docker' else 'sha256:' + manifest_sha)
+    if value.get('instrumented_wrapper'):
+        config['gravity_source'] = 'native'
     return dict(backend=value['backend'], manifest_sha256=manifest_sha, argv=value['argv'], config=config,
                 startup_timeout_seconds=90.)
 
