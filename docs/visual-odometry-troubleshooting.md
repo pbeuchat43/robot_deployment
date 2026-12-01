@@ -95,7 +95,11 @@ failed attempts and private recordings remain outside public source control.
 ## Capture-associated gravity on D455
 
 Rebuild the camera, odometry and policy-facing ROS participants against the
-selected interface versions when using Estimate schema 2. A stock ROS estimator
+selected interface versions when using Estimate schema 2. To build the
+instrumented component in a new release, set `visual_odometry.instrumented_wrapper_source`
+in the site configuration to the absolute path of a local NVIDIA wrapper
+checkout with its cuVSLAM submodule initialized. The component installer exports
+the exact revisions specified in its dependency lock. A stock ROS estimator
 reports unknown gravity telemetry. A prepared release whose manifest identifies
 the instrumented wrapper selects `gravity_source=native`, which reports each
 successful VIO query and the capture ID of the first positive query. The

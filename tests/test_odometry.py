@@ -85,6 +85,16 @@ class OdometryTests(unittest.TestCase):
         def config():
             return effective(graph, release, 'd455-camera-vio', check_artifacts=False)['odometry']['config']
         self.assertNotIn('gravity_source', config())
+        self.site['visual_odometry']['instrumented_wrapper_source'] = str(self.work / 'nvidia-wrapper')
+        self.save()
+        graph = self.graph()
+        with self.assertRaisesRegex(ConfigurationError, 'capture-gravity wrapper'):
+            config()
+        from robot_deployment.components import odometry as build_odometry
+        commands = []
+        selected = {name: self.work / name for name in ('visual_odometry', 'rgbd_camera')}
+        build_odometry(graph, selected, release, self.work / 'cache', commands.append)
+        self.assertEqual(commands[0][-2:], ['--instrumented-wrapper-source', str(self.work / 'nvidia-wrapper')])
         path = release / 'visual-odometry/manifest.json'
         manifest = json.loads(path.read_text())
         manifest['instrumented_wrapper'] = {'wrapper_commit': 'a' * 40, 'patch_sha256': 'b' * 64}

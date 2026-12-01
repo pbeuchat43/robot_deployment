@@ -129,7 +129,9 @@ def load(site_path, root=None, *, inputs=None):
     version(site, ("composition", "platform", "robot_id", "runtime_account", "storage", "network", "credentials"),
             ("ros", "runtime_namespace", "hardware", "camera_profiles", "workspaces", "management", "shell", "recording", "visual_odometry"), context="site")
     site.setdefault("visual_odometry", dict(enabled=False, backend="docker"))
-    keys(site["visual_odometry"], ("enabled", "backend"), context="visual_odometry")
+    keys(site["visual_odometry"], ("enabled", "backend"), ("instrumented_wrapper_source",), context="visual_odometry")
+    if "instrumented_wrapper_source" in site["visual_odometry"]:
+        absolute(site["visual_odometry"]["instrumented_wrapper_source"], "visual_odometry.instrumented_wrapper_source")
     require(type(site["visual_odometry"]["enabled"]) is bool and site["visual_odometry"]["backend"] in ("docker", "native"), "Select an explicit installed odometry backend")
     for key in ("composition", "platform", "robot_id", "runtime_account"):
         identifier(site[key], "site." + key)

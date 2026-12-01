@@ -23,6 +23,8 @@ def artifact(graph, release, *, check_available=False):
     require(value['source_id'] == graph['sources']['components']['visual_odometry']['commit'] and
             value['camera_source_id'] == graph['sources']['components']['rgbd_camera']['commit'], 'Odometry image/prefix and host interface source revisions differ')
     require(file_digest(path.parent / 'estimator.yaml') == value['preset_sha256'], 'Estimator preset identity changed')
+    if graph['site']['visual_odometry'].get('instrumented_wrapper_source'):
+        require(value.get('instrumented_wrapper'), 'Install the selected capture-gravity wrapper before preparing odometry')
     if check_available:
         if value['backend'] == 'docker':
             try:

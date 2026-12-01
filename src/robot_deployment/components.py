@@ -170,8 +170,10 @@ def native(selected, release, cache, command):
 
 
 def odometry(graph, selected, release, cache, command):
+    source = graph["site"]["visual_odometry"].get("instrumented_wrapper_source")
     command(["/usr/bin/python3", selected["visual_odometry"] / "deployment/install.py",
         "--backend", graph["site"]["visual_odometry"]["backend"], "--camera-source", selected["rgbd_camera"],
         "--destination", release / "visual-odometry", "--work", release / "build/visual-odometry", "--cache", cache,
         "--source-id", graph["sources"]["components"]["visual_odometry"]["commit"],
-        "--camera-source-id", graph["sources"]["components"]["rgbd_camera"]["commit"]])
+        "--camera-source-id", graph["sources"]["components"]["rgbd_camera"]["commit"],
+        *(["--instrumented-wrapper-source", source] if source else [])])
