@@ -1,5 +1,7 @@
 # Repository guidance
 
+Follow the [Lucid Conduct naming conventions](../robot_runtime/docs/naming-conventions.md) when introducing or reviewing names.
+
 This repository is robot_deployment, evolved from robot_composition with its Git
 history intact. It owns reproducible component/model selections, robot geometry,
 named configurations, launch topology, host installation/build/maintenance,
