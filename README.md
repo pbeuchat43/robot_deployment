@@ -87,9 +87,9 @@ The default camera rate is 30 Hz and the default video ceiling is 30 fps.
 Higher camera rates are evaluated separately. Observed rates, exact-overlay
 checks, synthetic cases and unobserved physical checks are reported separately.
 
-Development uses feature branches and `dev` in the canonical
-[GitHub repository](https://github.com/pbeuchat43/robot_deployment). The published
-default branch is `dev`; creating or promoting `main` is a separate milestone.
+The canonical [GitHub repository](https://github.com/pbeuchat43/robot_deployment)
+uses `dev` as its default branch.
+See the shared [repository setup and release guide](../robot_runtime/docs/repository-setup-and-releases.md) ([GitHub copy](https://github.com/pbeuchat43/robot_runtime/blob/dev/docs/repository-setup-and-releases.md)) for the development workflow.
 The [odometry integration record](docs/evidence/2026-11-13-visual-odometry/README.md)
 maps the feature's selected commits to their tested sources; the earlier
 [consolidation record](docs/evidence/2026-11-11-consolidation/README.md) retains its
