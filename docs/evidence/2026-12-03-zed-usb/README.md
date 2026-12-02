@@ -10,6 +10,8 @@ The normal robot launcher supports **odometry Off** with the existing `zed-720p3
 
 The rates come from live operation. Drift, motion and cover results come from replay of two fresh physical recordings through the same native estimator. The diagnostic join traces an estimate to a particular stereo grab and its pixels. Neither module emitted a production robot odometry estimate. [Machine-readable results](measurements.json) · [Bench commands](bench.md)
 
+The follow-up [GEN_3 comparison](gen3-comparison.md) replays these same motion and cover recordings through SDK VO and VIO and compares visual support frame by frame.
+
 ## Jetson, device and software
 
 Jah reported NVIDIA Jetson Orin NX Engineering Reference Developer Kit, Ubuntu 24.04 arm64, L4T `39.2.1-20260806224157`, kernel `6.8.12-1021-tegra`, CUDA toolkit `13.2.2-1`, TensorRT `10.16.2.10-1+cuda13.2` and ROS Jazzy base `0.11.0-1noble.20261006.040749`. L4T identifies the JetPack 7.2.1 family. The video link negotiated 5,000 Mb/s and the separate sensor controller negotiated 12 Mb/s. Camera and sensor firmware reported 1523 and 777. The bench reused the private Stereolabs 5.6.0 build for L4T 39.2. The SDK was absent from the global installation path. The bench account initially lacked sensor access. A per-device ACL supplied access to the attached controller and its hidraw node. [NVIDIA JetPack archive](https://developer.nvidia.com/embedded/jetpack-archive) · [Pinned dependencies](../../../sources.json)

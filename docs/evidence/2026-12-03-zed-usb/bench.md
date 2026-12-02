@@ -100,3 +100,33 @@ flock -u 9
 ```
 
 The score windows in `score.py` are specific to these recorded operator takes. Select windows from the physical motion and the independent pixel and gyro evidence before scoring a new take. Pose coordinates use the left-camera origin, with forward +X, left +Y and up +Z. The recorder's original images and bag metadata, plus the companion ledgers, are required for a full readback. When replaying the archived takes on Jah, first restore them to a private directory with adequate space and verify the archive manifest. The original field recordings and the two live MCAPs are private workstation artifacts. Calibration, audit ledgers and earlier short probe recordings also remain in the private Jah experiment directory.
+
+## GEN_3 comparison on the archived December takes
+
+The [GEN_3 results](gen3-comparison.md) use the same November detailed-status executable for both SDK modes. Its private source patch on Jah only adds a call to `getPositionalTrackingStatus()` and a timestamped CSV. The stock executable writes only the top-level state. The executable SHA-256 is `37ae6a83704d64c58c0a3c2da55bc6227ccfa172d2c27fdf802ffa4821b5e139`. The patch SHA-256 is `f6b8d1205808b923f191595d6e6fe0fc7302e09d18f8290637a5961b2a8b581a`.
+
+Use the same isolated dependency environment and reservation as above. Set `R` to the December experiment directory on Jah and `D` to a new private directory. Stage the two archived SVOs under `$D/input/{guided-34cm,cover-light}/stereo.svo2` and verify their hashes against the corresponding original audit JSON. The raw ledgers and existing Isaac run directories stay in `R`.
+
+```bash
+O="$E/zed-motion-20261124-234146-tTmv/odometry"
+source "$E/perception-placement-20261125/zed-isaac/env.sh"
+cp -a "$R/candidate/build/zed-session" "$D/sdk"
+mkdir -m 700 "$D/home"
+export ROS_DOMAIN_ID=89 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+for clip in cover-light guided-34cm; do
+  ln -s "$R/$clip" "$D/$clip"
+  ln -s "$R/audit-$clip.json" "$D/audit-$clip.json"
+  for mode in vo vio; do
+    ln -s "$R/$clip-isaac-$mode" "$D/$clip-isaac-$mode"
+    env HOME="$D/home" python3 "$R/vo-src/tools/zed_svo_compare/run.py" \
+      --estimator zed --mode "$mode" --svo "$D/input/$clip/stereo.svo2" \
+      --settings "$D/sdk/settings" --sdk-root "$D/sdk" \
+      --binary "$O/build/zed_svo_replay" --output "$D/$clip-zed-$mode" --rate 0.75
+  done
+done
+python3 "$A/score.py" "$D" "$R/vo-src/tools/zed_svo_compare" --estimator zed
+python3 "$A/score.py" "$D" "$R/vo-src/tools/zed_svo_compare" --estimator isaac
+python3 "$A/plot_cover.py" "$D" "$R/vo-src/tools/zed_svo_compare" "$D/cover-comparison.png"
+```
+
+The SDK reads the SVO sequentially without wall-clock pacing. The existing Isaac jobs replayed at 0.75×. All scoring uses recorded capture time.

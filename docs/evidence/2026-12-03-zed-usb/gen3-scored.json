@@ -1,0 +1,236 @@
+{
+  "guided-34cm": {
+    "vo": {
+      "estimator": "zed",
+      "mode": "vo",
+      "exact_poses": 2250,
+      "status_by_state": {
+        "OK": 2250
+      },
+      "missing_status": 0,
+      "pose_without_status": 0,
+      "success_without_pose": 0,
+      "reported_failure_followed_by_exact_pose": 0,
+      "longest_span_without_exact_pose_pairs": 0,
+      "exact_software_capture_joins": 2250,
+      "sdk_detailed_states": {
+        "OK / VISUAL": 2250
+      },
+      "stationary_4_to_36_s": {
+        "translation_xyz_mm": [
+          -0.3158893145535001,
+          0.05796586796421868,
+          0.2277774516951591
+        ],
+        "displacement_mm": 0.39373680091993674,
+        "heading_deg": 0.01638138876017459,
+        "rotation_deg": 0.037831797724250445
+      },
+      "outward": {
+        "translation_xyz_mm": [
+          -13.126391678869833,
+          330.56381570017913,
+          36.39158035107791
+        ],
+        "displacement_mm": 332.81989953910215,
+        "heading_deg": 3.4141419527379115,
+        "rotation_deg": 10.244419097187647
+      },
+      "leftward_error_mm": -9.436184299820866,
+      "turn_from_far_mark": {
+        "translation_xyz_mm": [
+          83.63923486007242,
+          -54.074307367954404,
+          -10.36171057707875
+        ],
+        "displacement_mm": 100.13449641050534,
+        "heading_deg": -45.400825670160536,
+        "rotation_deg": 45.895563720880936
+      },
+      "after_reverse_turn": {
+        "translation_xyz_mm": [
+          32.866413798015,
+          -0.22982601473041886,
+          -13.611570198545772
+        ],
+        "displacement_mm": 35.574271871808385,
+        "heading_deg": -7.79562230786679,
+        "rotation_deg": 11.596724059201122
+      }
+    },
+    "vio": {
+      "estimator": "zed",
+      "mode": "vio",
+      "exact_poses": 2250,
+      "status_by_state": {
+        "OK": 2250
+      },
+      "missing_status": 0,
+      "pose_without_status": 0,
+      "success_without_pose": 0,
+      "reported_failure_followed_by_exact_pose": 0,
+      "longest_span_without_exact_pose_pairs": 0,
+      "exact_software_capture_joins": 2250,
+      "sdk_detailed_states": {
+        "OK / VISUAL INERTIAL": 2250
+      },
+      "stationary_4_to_36_s": {
+        "translation_xyz_mm": [
+          -0.10709102036127313,
+          -0.11850485408905374,
+          0.0907860339510681
+        ],
+        "displacement_mm": 0.18372259263697271,
+        "heading_deg": 0.021340132576152658,
+        "rotation_deg": 0.03432815096177382
+      },
+      "outward": {
+        "translation_xyz_mm": [
+          -12.568935432059556,
+          332.5957814555209,
+          36.03720325241147
+        ],
+        "displacement_mm": 334.77845211148156,
+        "heading_deg": 3.351547930910239,
+        "rotation_deg": 10.221221353022745
+      },
+      "leftward_error_mm": -7.404218544479079,
+      "turn_from_far_mark": {
+        "translation_xyz_mm": [
+          85.78056085091788,
+          -55.83142674359932,
+          -11.812496424870076
+        ],
+        "displacement_mm": 103.0290633943233,
+        "heading_deg": -45.3658801325867,
+        "rotation_deg": 45.855393958380006
+      },
+      "after_reverse_turn": {
+        "translation_xyz_mm": [
+          34.84001973433559,
+          -2.284757360343747,
+          -15.383462751271598
+        ],
+        "displacement_mm": 38.15361080558823,
+        "heading_deg": -7.756177264297972,
+        "rotation_deg": 11.55624454859103
+      }
+    }
+  },
+  "cover-light": {
+    "vo": {
+      "estimator": "zed",
+      "mode": "vo",
+      "exact_poses": 1500,
+      "status_by_state": {
+        "OK": 1500
+      },
+      "missing_status": 0,
+      "pose_without_status": 0,
+      "success_without_pose": 0,
+      "reported_failure_followed_by_exact_pose": 0,
+      "longest_span_without_exact_pose_pairs": 0,
+      "exact_software_capture_joins": 1500,
+      "sdk_detailed_states": {
+        "OK / VISUAL": 1035,
+        "INSUFFICIENT_FEATURES / UNAVAILABLE": 465
+      },
+      "sdk_visual_support": {
+        "states_while_dark": {
+          "INSUFFICIENT_FEATURES / UNAVAILABLE": 266
+        },
+        "dark_frames_with_visual_support": 0,
+        "loss_intervals_inclusive": [
+          [
+            822,
+            823
+          ],
+          [
+            828,
+            1013
+          ],
+          [
+            1190,
+            1466
+          ]
+        ],
+        "clear_tail_frames": 41,
+        "clear_tail_visual_frames": 33,
+        "first_visual_frame_after_clear": 1467,
+        "sustained_visual_frame_after_clear": 1467,
+        "first_visual_delay_s": 0.266633
+      },
+      "dark_frames": 266,
+      "dark_first_frame": 1193,
+      "clear_first_frame": 1459,
+      "dark_success": 266,
+      "peak_dark_displacement_mm": 6.423758968348521,
+      "first_success_after_clear_s": 0.0,
+      "late_clear_residual": {
+        "translation_xyz_mm": [
+          5.577980237632002,
+          -1.7690153938757116,
+          2.5097720913204524
+        ],
+        "displacement_mm": 6.367278456731215,
+        "heading_deg": 0.1390829175124321,
+        "rotation_deg": 1.4582731747075361
+      }
+    },
+    "vio": {
+      "estimator": "zed",
+      "mode": "vio",
+      "exact_poses": 1500,
+      "status_by_state": {
+        "OK": 1500
+      },
+      "missing_status": 0,
+      "pose_without_status": 0,
+      "success_without_pose": 0,
+      "reported_failure_followed_by_exact_pose": 0,
+      "longest_span_without_exact_pose_pairs": 0,
+      "exact_software_capture_joins": 1500,
+      "sdk_detailed_states": {
+        "OK / VISUAL INERTIAL": 1027,
+        "OK / INERTIAL": 473
+      },
+      "sdk_visual_support": {
+        "states_while_dark": {
+          "OK / INERTIAL": 266
+        },
+        "dark_frames_with_visual_support": 0,
+        "loss_intervals_inclusive": [
+          [
+            822,
+            1016
+          ],
+          [
+            1189,
+            1466
+          ]
+        ],
+        "clear_tail_frames": 41,
+        "clear_tail_visual_frames": 33,
+        "first_visual_frame_after_clear": 1467,
+        "sustained_visual_frame_after_clear": 1467,
+        "first_visual_delay_s": 0.266633
+      },
+      "dark_frames": 266,
+      "dark_first_frame": 1193,
+      "clear_first_frame": 1459,
+      "dark_success": 266,
+      "peak_dark_displacement_mm": 40.203615425546836,
+      "first_success_after_clear_s": 0.0,
+      "late_clear_residual": {
+        "translation_xyz_mm": [
+          39.68408439101151,
+          -5.949455502626977,
+          3.4310554788356162
+        ],
+        "displacement_mm": 40.273995535947385,
+        "heading_deg": -0.679814755363239,
+        "rotation_deg": 1.1408697243321502
+      }
+    }
+  }
+}
