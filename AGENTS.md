@@ -1,5 +1,10 @@
 # Repository guidance
 
+Follow the [Lucid Conduct naming conventions](../robot_runtime/docs/naming-conventions.md) when introducing or reviewing names.
+
+Use the [code structure and control flow guide](../robot_runtime/docs/code-structure-and-control-flow.md) ([GitHub copy](https://github.com/pbeuchat43/robot_runtime/blob/dev/docs/code-structure-and-control-flow.md)) when organizing implementation code.
+Use the [interface ownership and behavioral contracts guide](../robot_runtime/docs/interface-ownership-and-behavioral-contracts.md) ([GitHub copy](https://github.com/pbeuchat43/robot_runtime/blob/dev/docs/interface-ownership-and-behavioral-contracts.md)) when defining or changing a public interface.
+
 This repository is robot_deployment, evolved from robot_composition with its Git
 history intact. It owns reproducible component/model selections, robot geometry,
 named configurations, launch topology, host installation/build/maintenance,
@@ -19,11 +24,7 @@ Public CLI naming is confined to entry points, shell integration and help/exampl
 Python packages, configuration, state and services use neutral robot names.
 
 - Follow the user's global workflow preferences. Preserve unrelated work and data.
-- `main` is the verified baseline; `dev` is for development. Work on feature or
-  maintenance branches from `dev`. Squash into `dev` after the user's finish
-  confirmation. Promote `main` only with separate agreement on a coordinated
-  milestone, then synchronize `dev`. Follow the user's global preferences for
-  history retention and cleanup. Passing checks alone does not authorize promotion.
+- Follow the shared [repository setup and release guide](../robot_runtime/docs/repository-setup-and-releases.md) ([GitHub copy](https://github.com/pbeuchat43/robot_runtime/blob/dev/docs/repository-setup-and-releases.md)) for branching, integration and releases.
 - Coordinate public interface/configuration changes with affected consumers.
   Update package/interface versions and `robot_deployment/sources.json` pins
   where required; record compatibility, rebuild requirements and tested revisions.
@@ -40,5 +41,4 @@ Python packages, configuration, state and services use neutral robot names.
 Verification commands and evidence limits are in `tests/README.md`.
 
 The canonical repository is `https://github.com/pbeuchat43/robot_deployment`,
-configured as `origin`. The published development branch is `dev`; creating or
-promoting a verified `main` baseline remains a separate coordinated milestone.
+configured as `origin`.
