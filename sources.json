@@ -4,7 +4,7 @@
   "components": {
     "rgbd_camera": {
       "url": "https://github.com/pbeuchat43/rgbd_camera.git",
-      "commit": "bce20b83ab6a970badc08b3f22f8ecb1d26497fc",
+      "commit": "b428b1de8f7be8620e55a2c1572c1c628f4219aa",
       "baseline_main": "0f26452e4e30e7fe68a0bbb1a0488c4eda33450d"
     },
     "rgbd_object_detector": {

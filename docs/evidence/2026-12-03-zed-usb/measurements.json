@@ -1,0 +1,498 @@
+{
+  "normal_launcher_off": [
+    {
+      "frames": 450,
+      "seconds": 14.967544,
+      "hz": 29.99824152846987,
+      "start_to_first_s": 7.073051991999819,
+      "external_sequence_gaps": 0,
+      "standard": {
+        "rgb": 450,
+        "depth": 449,
+        "rgb_info": 450,
+        "depth_info": 450
+      },
+      "depth": {
+        "valid_fraction": 0.7741493055555555,
+        "median_nonzero_m": 0.62
+      },
+      "reader_age_p95_ms": 72.682181,
+      "status": "zed_native_hz=30 compute_cap_hz=30 unmatched_metadata=2 overwritten=0 max_sdk_uvc_delta_ns=18 sdk_dropped=29 native_observed_without_grab=0 native_missing_metadata=0 pts_wraps=0 cadence_disagreements=0",
+      "status_at_start": "zed_native_hz=30 compute_cap_hz=30 unmatched_metadata=2 overwritten=0 max_sdk_uvc_delta_ns=18 sdk_dropped=29 native_observed_without_grab=0 native_missing_metadata=0 pts_wraps=0 cadence_disagreements=0",
+      "status_interval_s": 14.999967396,
+      "provider_sequence_gaps": 0,
+      "clock_discontinuities": 0,
+      "rejected_pairs": 0
+    },
+    {
+      "frames": 450,
+      "seconds": 14.967404,
+      "hz": 29.99852212180549,
+      "start_to_first_s": 7.468888553999932,
+      "external_sequence_gaps": 0,
+      "standard": {
+        "rgb": 450,
+        "depth": 450,
+        "rgb_info": 450,
+        "depth_info": 450
+      },
+      "depth": {
+        "valid_fraction": 0.7670453559027778,
+        "median_nonzero_m": 0.605
+      },
+      "reader_age_p95_ms": 72.725445,
+      "status": "zed_native_hz=30 compute_cap_hz=30 unmatched_metadata=1 overwritten=0 max_sdk_uvc_delta_ns=169 sdk_dropped=30 native_observed_without_grab=0 native_missing_metadata=0 pts_wraps=0 cadence_disagreements=0",
+      "status_at_start": "zed_native_hz=30 compute_cap_hz=30 unmatched_metadata=1 overwritten=0 max_sdk_uvc_delta_ns=169 sdk_dropped=30 native_observed_without_grab=0 native_missing_metadata=0 pts_wraps=0 cadence_disagreements=0",
+      "status_interval_s": 14.999962066,
+      "provider_sequence_gaps": 0,
+      "clock_discontinuities": 0,
+      "rejected_pairs": 0
+    }
+  ],
+  "live_isaac": {
+    "vo": {
+      "captures": 322,
+      "submitted": 308,
+      "pose_status_capture_matches": 308,
+      "submitted_without_success": 0,
+      "observed_hz": 29.517394446710863,
+      "capture_span_s": 10.400647,
+      "source_sequence_gaps": 5,
+      "max_sdk_uvc_ns": 365,
+      "bag_complete_joins": 231,
+      "bag_counts": {
+        "/zed_svo_experiment/visual_slam/tracking/odometry": 240,
+        "/zed_svo_experiment/visual_slam/status": 240,
+        "/tf_static": 1,
+        "/zed_svo_experiment/visual_slam/camera_info_0": 231,
+        "/zed_svo_experiment/visual_slam/camera_info_1": 231,
+        "/zed_svo_experiment/visual_slam/image_0": 231,
+        "/zed_svo_experiment/visual_slam/image_1": 231,
+        "/camera/status": 39
+      },
+      "recorded_imu_distinct": 0,
+      "queue_dropped": 5,
+      "imu_batches": 0,
+      "imu_sent": 0,
+      "imu_duplicate": 0,
+      "imu_regressed": 0,
+      "imu_overflow": 0,
+      "imu_max_gap_ns": 0
+    },
+    "vio": {
+      "captures": 319,
+      "submitted": 310,
+      "pose_status_capture_matches": 310,
+      "submitted_without_success": 0,
+      "observed_hz": 29.8053536781398,
+      "capture_span_s": 10.367265,
+      "source_sequence_gaps": 2,
+      "max_sdk_uvc_ns": 171,
+      "bag_complete_joins": 238,
+      "bag_counts": {
+        "/zed_svo_experiment/visual_slam/tracking/odometry": 244,
+        "/zed_svo_experiment/visual_slam/status": 244,
+        "/zed_svo_experiment/visual_slam/camera_info_0": 239,
+        "/zed_svo_experiment/visual_slam/camera_info_1": 239,
+        "/zed_svo_experiment/visual_slam/image_0": 239,
+        "/zed_svo_experiment/visual_slam/imu": 3157,
+        "/zed_svo_experiment/visual_slam/image_1": 238,
+        "/tf_static": 1,
+        "/camera/status": 40
+      },
+      "recorded_imu_distinct": 3157,
+      "queue_dropped": 0,
+      "imu_batches": 320,
+      "imu_sent": 4235,
+      "imu_duplicate": 2,
+      "imu_regressed": 0,
+      "imu_overflow": 0,
+      "imu_max_gap_ns": 4520437
+    }
+  },
+  "recorded_input": {
+    "guided-34cm": {
+      "frames": 2250,
+      "image_hz": 29.590535407384703,
+      "unique_uvc_matches": 2250,
+      "uvc_sequence_gaps": 52,
+      "sdk_drops_in_window": 31,
+      "sdk_image_minus_uvc_ns": {
+        "min": -153,
+        "median": -153.0,
+        "p95": -153,
+        "max": -153
+      },
+      "image_to_grab_ms": {
+        "min": 31.821263,
+        "median": 32.501407,
+        "p95": 33.338963,
+        "max": 121.514806
+      },
+      "sdk_current_outside_host_bracket_ns": {
+        "min": 0,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "nonzero_center_queries": 0,
+      "exposure_control_range": {
+        "min": 67,
+        "median": 67.0,
+        "p95": 67,
+        "max": 67
+      },
+      "observed_left_mean_range": {
+        "min": 90.27282609,
+        "median": 104.99239130000001,
+        "p95": 117.4619565,
+        "max": 122.7576087
+      },
+      "imu_batch_records": 30038,
+      "imu_distinct": 30012,
+      "imu_hz": 394.6972679483557,
+      "duplicate_imu_times": 26,
+      "imu_regressions": 0,
+      "images_imu_bracketed": 2249,
+      "imu_bracket_width_ms": {
+        "min": 1.218589,
+        "median": 2.5325,
+        "p95": 3.008326,
+        "max": 4.193346
+      },
+      "latched_times_in_batch": 2249,
+      "replay_pairs": 2250,
+      "replay_both_eye_crc_matches": 2250,
+      "live_minus_replay_image_ns": {
+        "min": 847,
+        "median": 847.0,
+        "p95": 847,
+        "max": 847
+      },
+      "replay_imu_rows": 30012,
+      "duplicate_imu_payload_conflicts": 0,
+      "replay_imu_exact_time_and_axes": 30012,
+      "imu_round_trip_pass": true,
+      "pixel_round_trip_pass": true
+    },
+    "cover-light": {
+      "frames": 1500,
+      "image_hz": 29.720847878093053,
+      "unique_uvc_matches": 1500,
+      "uvc_sequence_gaps": 24,
+      "sdk_drops_in_window": 14,
+      "sdk_image_minus_uvc_ns": {
+        "min": -173,
+        "median": -173.0,
+        "p95": -173,
+        "max": -173
+      },
+      "image_to_grab_ms": {
+        "min": 31.745352,
+        "median": 32.498627,
+        "p95": 33.046127,
+        "max": 118.53156
+      },
+      "sdk_current_outside_host_bracket_ns": {
+        "min": 0,
+        "median": 0.0,
+        "p95": 0,
+        "max": 0
+      },
+      "nonzero_center_queries": 0,
+      "exposure_control_range": {
+        "min": 67,
+        "median": 67.0,
+        "p95": 67,
+        "max": 67
+      },
+      "observed_left_mean_range": {
+        "min": 1.341304348,
+        "median": 100.99836955,
+        "p95": 111.4945652,
+        "max": 113.7228261
+      },
+      "imu_batch_records": 19930,
+      "imu_distinct": 19919,
+      "imu_hz": 394.6753129517062,
+      "duplicate_imu_times": 11,
+      "imu_regressions": 0,
+      "images_imu_bracketed": 1499,
+      "imu_bracket_width_ms": {
+        "min": 1.367393,
+        "median": 2.535,
+        "p95": 3.021993,
+        "max": 4.594735
+      },
+      "latched_times_in_batch": 1499,
+      "replay_pairs": 1500,
+      "replay_both_eye_crc_matches": 1500,
+      "live_minus_replay_image_ns": {
+        "min": 827,
+        "median": 827.0,
+        "p95": 827,
+        "max": 827
+      },
+      "replay_imu_rows": 19919,
+      "duplicate_imu_payload_conflicts": 0,
+      "replay_imu_exact_time_and_axes": 19919,
+      "imu_round_trip_pass": true,
+      "pixel_round_trip_pass": true
+    }
+  },
+  "replay_isaac": {
+    "guided-34cm": {
+      "vo": {
+        "estimator": "isaac",
+        "mode": "vo",
+        "exact_poses": 2250,
+        "status_by_state": {
+          "1": 2250
+        },
+        "missing_status": 0,
+        "pose_without_status": 0,
+        "success_without_pose": 0,
+        "reported_failure_followed_by_exact_pose": 0,
+        "longest_span_without_exact_pose_pairs": 0,
+        "exact_software_capture_joins": 2250,
+        "stationary_4_to_36_s": {
+          "translation_xyz_mm": [
+            2.602351492408986,
+            -2.330225121367962,
+            -0.22619973827079526
+          ],
+          "displacement_mm": 3.5004783570094227,
+          "heading_deg": 0.27173346079180555,
+          "rotation_deg": 0.308229409479976
+        },
+        "outward": {
+          "translation_xyz_mm": [
+            -11.327338744654323,
+            330.27820398229824,
+            37.19238857246401
+          ],
+          "displacement_mm": 332.55867812543084,
+          "heading_deg": 3.599594719279699,
+          "rotation_deg": 10.479843075187135
+        },
+        "leftward_error_mm": -9.721796017701763,
+        "turn_from_far_mark": {
+          "translation_xyz_mm": [
+            90.27077084500209,
+            -56.59249840063573,
+            -14.041236920925666
+          ],
+          "displacement_mm": 107.46478157259895,
+          "heading_deg": -45.50546068477868,
+          "rotation_deg": 45.97278711598193
+        },
+        "after_reverse_turn": {
+          "translation_xyz_mm": [
+            39.10938170023006,
+            -3.6799387071979837,
+            -17.875993969791864
+          ],
+          "displacement_mm": 43.1582766832859,
+          "heading_deg": -7.864926162999465,
+          "rotation_deg": 11.625973156891304
+        }
+      },
+      "vio": {
+        "estimator": "isaac",
+        "mode": "vio",
+        "exact_poses": 2250,
+        "status_by_state": {
+          "1": 2250
+        },
+        "missing_status": 0,
+        "pose_without_status": 0,
+        "success_without_pose": 0,
+        "reported_failure_followed_by_exact_pose": 0,
+        "longest_span_without_exact_pose_pairs": 0,
+        "exact_software_capture_joins": 2250,
+        "stationary_4_to_36_s": {
+          "translation_xyz_mm": [
+            0.41158839791466245,
+            -0.44288630027316755,
+            -0.05702692812279946
+          ],
+          "displacement_mm": 0.60729346678417,
+          "heading_deg": 0.04078715249305617,
+          "rotation_deg": 0.06256488941761185
+        },
+        "outward": {
+          "translation_xyz_mm": [
+            -6.313326301423781,
+            323.21086527997693,
+            38.140571348970546
+          ],
+          "displacement_mm": 325.5147073587391,
+          "heading_deg": 3.5942557430650646,
+          "rotation_deg": 10.490103065709334
+        },
+        "leftward_error_mm": -16.78913472002307,
+        "turn_from_far_mark": {
+          "translation_xyz_mm": [
+            82.22089478251443,
+            -48.31880494046542,
+            -18.306783653831015
+          ],
+          "displacement_mm": 97.10880895912703,
+          "heading_deg": -45.6041295947499,
+          "rotation_deg": 46.06400721878696
+        },
+        "after_reverse_turn": {
+          "translation_xyz_mm": [
+            32.055247106065075,
+            4.668182773069137,
+            -16.009886574693958
+          ],
+          "displacement_mm": 36.13374137241034,
+          "heading_deg": -8.017589580295168,
+          "rotation_deg": 11.697402958895614
+        }
+      }
+    },
+    "cover-light": {
+      "vo": {
+        "estimator": "isaac",
+        "mode": "vo",
+        "exact_poses": 1500,
+        "status_by_state": {
+          "1": 1500
+        },
+        "missing_status": 0,
+        "pose_without_status": 0,
+        "success_without_pose": 0,
+        "reported_failure_followed_by_exact_pose": 0,
+        "longest_span_without_exact_pose_pairs": 0,
+        "exact_software_capture_joins": 1500,
+        "dark_frames": 266,
+        "dark_first_frame": 1193,
+        "clear_first_frame": 1459,
+        "dark_success": 266,
+        "peak_dark_displacement_mm": 97724.58474131754,
+        "first_success_after_clear_s": 0.0,
+        "late_clear_residual": {
+          "translation_xyz_mm": [
+            -105685.32921579582,
+            11101.932208542556,
+            -3558.474660347061
+          ],
+          "displacement_mm": 106326.40524405286,
+          "heading_deg": 21.762953551974256,
+          "rotation_deg": 25.011759140044468
+        }
+      },
+      "vio": {
+        "estimator": "isaac",
+        "mode": "vio",
+        "exact_poses": 1500,
+        "status_by_state": {
+          "1": 1500
+        },
+        "missing_status": 0,
+        "pose_without_status": 0,
+        "success_without_pose": 0,
+        "reported_failure_followed_by_exact_pose": 0,
+        "longest_span_without_exact_pose_pairs": 0,
+        "exact_software_capture_joins": 1500,
+        "dark_frames": 266,
+        "dark_first_frame": 1193,
+        "clear_first_frame": 1459,
+        "dark_success": 266,
+        "peak_dark_displacement_mm": 180.6483851533643,
+        "first_success_after_clear_s": 0.0,
+        "late_clear_residual": {
+          "translation_xyz_mm": [
+            -204.97554177146915,
+            -48.73804279204787,
+            -36.87848093260616
+          ],
+          "displacement_mm": 213.89341246425374,
+          "heading_deg": -0.2893784034652713,
+          "rotation_deg": 0.600861144622893
+        }
+      }
+    }
+  },
+  "rectification": {
+    "guided-34cm": {
+      "matches": 78,
+      "positive_disparity": 76,
+      "independent_F_inliers": 52,
+      "F_positive": 52,
+      "vertical_abs_p50_p95_all": [
+        0.5136070251464844,
+        23.785333251952988
+      ],
+      "vertical_abs_p50_p95_F": [
+        0.4266204833984375,
+        1.4504638671875
+      ]
+    },
+    "cover-light": {
+      "matches": 88,
+      "positive_disparity": 87,
+      "independent_F_inliers": 57,
+      "F_positive": 57,
+      "vertical_abs_p50_p95_all": [
+        0.5758991241455078,
+        32.53901367187494
+      ],
+      "vertical_abs_p50_p95_F": [
+        0.4034576416015625,
+        1.0081054687499997
+      ]
+    }
+  },
+  "mcu_reopen": {
+    "raw_reports": 2088,
+    "valid_reports": 2088,
+    "sdk_entries": 1579,
+    "signature_outcomes": {
+      "unique_signature": 1578,
+      "ambiguous": 1
+    },
+    "distinct_paired_ticks": 1578,
+    "ticks_with_multiple_sdk_times": 0,
+    "raw_tick_deltas": {
+      "12": 1,
+      "64": 2086
+    },
+    "matched_tick_deltas": {
+      "64": 1576,
+      "128": 1
+    },
+    "distinct_video_sync_counts": 159
+  },
+  "mcu_first_open": {
+    "raw_reports": 1891,
+    "valid_reports": 1891,
+    "sdk_entries": 1343,
+    "signature_outcomes": {
+      "unique_signature": 1343
+    },
+    "distinct_paired_ticks": 1342,
+    "raw_tick_deltas": {
+      "64": 1890
+    },
+    "matched_tick_deltas": {
+      "64": 1341,
+      "0": 1
+    }
+  },
+  "auto_room_light": {
+    "frames": 2752,
+    "duration_s": 91.70506,
+    "nonzero_center_queries": 0,
+    "control_values": [
+      67
+    ],
+    "left_intensity_first_darkest_last_bin": [
+      100.49402175,
+      2.0027173915,
+      116.7804348
+    ]
+  }
+}

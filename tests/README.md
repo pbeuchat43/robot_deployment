@@ -122,3 +122,7 @@ camera and browser checks must record exact source/engine/profile identities,
 separate measured results from software assertions, and finish with explicit
 video/perception stop and fresh ownership inspection. Private imagery stays out
 of source control.
+
+The [ZED USB bench commands](../docs/evidence/2026-12-03-zed-usb/bench.md) exercise
+`integration_zed_off.py` through two normal launcher starts and document the
+separate physical timing, MCU identity and diagnostic Isaac replay checks.
