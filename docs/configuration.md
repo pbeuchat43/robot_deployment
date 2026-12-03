@@ -55,7 +55,10 @@ SDK object-tracking presets use Odometry Off. The bench uses the SDK stereo-pair
 event, with unknown per-eye midpoints, and a capture-keyed tracking outcome.
 The dedicated ZED site fits within the runtime catalog. On mixed sites the
 existing 40-mode maximum applies across all camera and SDK detection presets.
-See the [qualification procedure](zed-gen3-bench.md).
+Both opt-in modes have live motion, loss and recovery measurements. Consumers
+must expire stale outcomes and start a new visual increment chain after loss.
+[Qualification procedure](zed-gen3-bench.md) ·
+[Jah results and measured workload rates](evidence/2026-12-04-zed-gen3-launcher/README.md)
 
 `zed_detection_presets: true` adds experimental tracking to the catalog.
 Lucid + ZED tracking runs the same Lucid model(s), then exchanges exact-grab

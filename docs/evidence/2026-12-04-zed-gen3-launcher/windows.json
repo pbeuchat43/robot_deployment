@@ -1,0 +1,20 @@
+{
+  "vo": {
+    "stationary": [2.0, 4.0],
+    "origin": [13.0, 15.0],
+    "far": [24.5, 26.5],
+    "turned": [34.0, 36.0],
+    "returned": [56.0, 58.0],
+    "before_cover": [59.0, 61.0],
+    "after_cover": [74.0, 76.0]
+  },
+  "vio": {
+    "stationary": [6.5, 8.5],
+    "origin": [29.5, 31.5],
+    "far": [43.5, 45.5],
+    "turned": [51.5, 53.5],
+    "returned": [76.5, 78.5],
+    "before_cover": [77.5, 79.5],
+    "after_cover": [92.5, 94.5]
+  }
+}

@@ -1,10 +1,12 @@
 # ZED 2i GEN_3 launcher qualification on Jah
 
-Camera-only Off has existing normal-launcher evidence. VO and VIO on this
-branch are bench candidates. SDK 5.6.0 previously identified visual loss on
-all 266 binocular-dark pairs in the saved recording. Both modes regained
-visual support 267 ms after clearing began. The live launcher still needs the
-checks below. [Replay evidence](evidence/2026-12-03-zed-usb/gen3-comparison.md)
+The normal launcher ran camera-only Off and both opt-in GEN_3 modes on Jah.
+VO and VIO reported visual loss and reacquired the scene after a binocular
+cover. VIO accumulated a 3.29 m position offset across the stationary cover.
+The detailed results include the recording boundaries and throughput with
+two detectors, a viewer and three recording tracks.
+[Live measurements](evidence/2026-12-04-zed-gen3-launcher/README.md) ·
+[Same-input estimator replay](evidence/2026-12-03-zed-usb/gen3-comparison.md)
 
 ## Stage a private release
 
@@ -83,15 +85,38 @@ Start `zed-camera` first. Check RGB-D and verify zero publishers for
 `odometry/outcome` and `odometry/estimate`. Stop perception and wait for
 ownership to clear. Repeat the following for `vo` and `vio` using a fresh bag
 directory each time. Keep only short, disk-budgeted RGB-D bags. The original
-guided stereo/IMU SVO recordings are archived separately.
+guided stereo/IMU SVO recordings are archived separately. Prime all five
+recorder subscriptions before the scored generation starts. The 90 s example
+allows time for discovery and restart. Increase it and the storage budget
+together for a longer operator-guided sequence.
 
 ```bash
 mode=vio
 ns=/zed_usb_bench
 bag="$R/$mode-cover"
-ros2 bag record -s mcap -o "$bag" "$ns/camera/frames" "$ns/camera/zed_tracking_sample" \
+# Budget for uncompressed RGB-D plus the private site's filesystem reserve.
+clip_seconds=90
+reserve_bytes=4000000000
+test "$(df -B1 --output=avail "$R" | tail -1)" -gt "$((clip_seconds * 145000000 + reserve_bytes))"
+runtime start perception --mode "zed-camera-$mode"
+timeout --signal=TERM "${clip_seconds}s" ros2 bag record -s mcap --storage-preset-profile zstd_fast \
+  --start-paused --node-name zed_join_recorder --disable-keyboard-controls \
+  --max-cache-size 150000000 -o "$bag" --topics "$ns/camera/frames" "$ns/camera/zed_tracking_sample" \
   "$ns/camera/status" "$ns/odometry/outcome" "$ns/odometry/status" >"$bag.log" 2>&1 &
 recorder=$!
+for attempt in {1..40}; do
+  grep -q 'All requested topics are subscribed' "$bag.log" && break
+  kill -0 "$recorder" && sleep 0.5
+done
+grep -q 'All requested topics are subscribed' "$bag.log"
+runtime stop perception
+```
+
+Wait for `runtime status --fresh --json` to show perception exited and device
+ownership released. Resume the primed recorder, then start the scored run.
+
+```bash
+ros2 service call /zed_join_recorder/resume rosbag2_interfaces/srv/Resume '{}'
 runtime start perception --mode "zed-camera-$mode"
 ros2 topic info -v "$ns/odometry/outcome"
 ros2 topic info -v "$ns/odometry/status"
@@ -115,11 +140,20 @@ A total shutdown can leave the final capture as the only expiry evidence.
 
 ```bash
 runtime stop perception
-kill -INT "$recorder"
-wait "$recorder"
+# Wait for perception to exit and the recorder to drain the last samples.
+kill -TERM "$recorder" 2>/dev/null || true
+bag_exit=0
+wait "$recorder" || bag_exit=$?
+case "$bag_exit" in 0|124|143) ;; *) exit "$bag_exit" ;; esac
+test -s "$bag/metadata.yaml"
 ros2 bag info "$bag"
 python3 "$DEP/tests/audit_gen3_bag.py" "$bag" --mode "$mode" --require-cover --require-stale
 ```
+
+Wait for bag finalization before starting the next mode. A background recorder
+can inherit an ignored SIGINT. If an existing recording spans a restart, use
+`--camera-generation` to audit each generation individually. The report
+counts records from the other generations.
 
 The audit checks every captured outcome against its RGB-D frame and owner
 sample, exact pose time, quality, freshness and continuity. Missing recorder

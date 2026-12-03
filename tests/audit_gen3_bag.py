@@ -26,12 +26,13 @@ def evidence(message):
             c.exposure_midpoint_ns, c.exposure_duration_ns)
 
 
-def audit(path, namespace, mode, cover, stale):
+def audit(path, namespace, mode, cover, stale, camera_generation=None):
     reader = rosbag2_py.SequentialReader()
     reader.open(rosbag2_py.StorageOptions(uri=str(path), storage_id='mcap'), rosbag2_py.ConverterOptions('', ''))
     ns = '/' + namespace.strip('/')
     frames, samples, outcomes = {}, {}, {}
     statuses, qualities = Counter(), Counter()
+    excluded = Counter()
     timeout_keys = set()
     previous = None
     expired = False
@@ -45,6 +46,11 @@ def audit(path, namespace, mode, cover, stale):
         if name not in ('camera/frames', 'camera/zed_tracking_sample', 'odometry/outcome', 'odometry/status'):
             continue
         msg = deserialize_message(data, types[topic])
+        if camera_generation:
+            generation = msg.camera_generation if name == 'odometry/status' else msg.capture.generation
+            if generation != camera_generation:
+                excluded[name] += 1
+                continue
         if name == 'odometry/status':
             statuses[msg.state, msg.reason] += 1
             continue
@@ -110,7 +116,7 @@ def audit(path, namespace, mode, cover, stale):
     require(any(key[0] == 'tracking' for key in statuses), 'no tracking heartbeat')
     ages.sort()
     print(json.dumps(dict(frames=len(frames), samples=len(samples), outcomes=len(outcomes),
-        outcomes_without_frame=len(missing_frames), outcomes_without_sample=len(missing_samples),
+        excluded_other_generation=excluded, outcomes_without_frame=len(missing_frames), outcomes_without_sample=len(missing_samples),
         frames_without_outcome=len(frames.keys()-outcomes.keys()), quality=qualities,
         status={'/'.join(k): v for k, v in statuses.items()}, timeout_events=len(timeout_keys),
         recovery_anchor=recovery, resumed_increment=resumed, publish_age_p95_ms=ages[int(.95*(len(ages)-1))],
@@ -128,7 +134,8 @@ if __name__ == '__main__':
     p.add_argument('bag', type=Path)
     p.add_argument('--namespace', default='zed_usb_bench')
     p.add_argument('--mode', choices=('vo', 'vio'), required=True)
+    p.add_argument('--camera-generation', help='Audit one camera session in a recording spanning a restart')
     p.add_argument('--require-cover', action='store_true')
     p.add_argument('--require-stale', action='store_true')
     args = p.parse_args()
-    audit(args.bag, args.namespace, args.mode, args.require_cover, args.require_stale)
+    audit(args.bag, args.namespace, args.mode, args.require_cover, args.require_stale, args.camera_generation)

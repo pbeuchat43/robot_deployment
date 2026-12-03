@@ -1,0 +1,371 @@
+{
+  "off": {
+    "streaming_hz": 29.997803102066936,
+    "camera_status_span_s": 3.400249,
+    "source_sequence_gaps": 0,
+    "publishers": {
+      "camera/frames": 1,
+      "camera/zed_tracking_sample": 0,
+      "odometry/outcome": 0,
+      "odometry/estimate": 0,
+      "odometry/status": 0
+    }
+  },
+  "guided": {
+    "vo": {
+      "audit": {
+        "frames": 3261,
+        "samples": 3262,
+        "outcomes": 3292,
+        "excluded_other_generation": {},
+        "outcomes_without_frame": 31,
+        "outcomes_without_sample": 30,
+        "frames_without_outcome": 0,
+        "quality": {
+          "visual": 3091,
+          "lost": 201
+        },
+        "status": {
+          "tracking/vision_contributing": 1046,
+          "lost/visual_support_unavailable": 73,
+          "stale/capture_expired": 6
+        },
+        "timeout_events": 1,
+        "recovery_anchor": true,
+        "resumed_increment": true,
+        "publish_age_p95_ms": 60.23608
+      },
+      "motion": {
+        "translation": {
+          "translation_xyz_mm": [
+            14.533903282946053,
+            347.8150457303768,
+            3.4987054470705004
+          ],
+          "displacement_mm": 348.13615342401243,
+          "heading_deg": -1.1844072017410747,
+          "rotation_deg": 5.946812918421988
+        },
+        "turn": {
+          "translation_xyz_mm": [
+            72.49200366731557,
+            -50.27158657649324,
+            -12.855107240778143
+          ],
+          "displacement_mm": 89.14918280495822,
+          "heading_deg": -36.32442622349876,
+          "rotation_deg": 36.56149148466801
+        },
+        "returned": {
+          "translation_xyz_mm": [
+            8.130426301360563,
+            -2.036959234612146,
+            -2.145794600707939
+          ],
+          "displacement_mm": 8.652021106871773,
+          "heading_deg": -4.365105843148998,
+          "rotation_deg": 4.365875303381326
+        },
+        "stationary": {
+          "translation_xyz_mm": [
+            0.040917714404754855,
+            -0.1725482199914865,
+            0.13849500697001038
+          ],
+          "displacement_mm": 0.22500669885575125,
+          "heading_deg": 0.007567586274832428,
+          "rotation_deg": 0.020066320049477112
+        },
+        "cover_residual": {
+          "translation_xyz_mm": [
+            28.379069726680704,
+            -39.790328467996886,
+            -17.617845853857695
+          ],
+          "displacement_mm": 51.952192741723415,
+          "heading_deg": 2.0050226472502706,
+          "rotation_deg": 2.1895985058728367
+        },
+        "dark_counts": {
+          "lost": 194
+        },
+        "dark_seconds": 6.900322,
+        "loss_relative_to_dark_ms": 0.0,
+        "recovery_relative_to_clear_ms": 200.004,
+        "recovery_anchor": true,
+        "raw_camera_frames": 3261,
+        "raw_camera_span_s": 110.973031,
+        "frame_sequence_holes": 108
+      },
+      "camera_hz": 29.376506801909375,
+      "observer": {
+        "recorded_frame_keys_in_live_outcomes": 3252,
+        "live_outcomes_inside_recorded_frame_span": 3252,
+        "source_sdk_drops_delta": 67,
+        "interior_status_span_s": 110.806424,
+        "camera_sequence_gaps_delta": 106,
+        "max_sdk_uvc_delta_ns": 115
+      }
+    },
+    "vio": {
+      "audit": {
+        "frames": 3790,
+        "samples": 3790,
+        "outcomes": 3778,
+        "excluded_other_generation": {
+          "odometry/status": 420,
+          "camera/zed_tracking_sample": 1121,
+          "odometry/outcome": 1121,
+          "camera/frames": 1121
+        },
+        "outcomes_without_frame": 0,
+        "outcomes_without_sample": 0,
+        "frames_without_outcome": 12,
+        "quality": {
+          "visual_inertial": 3493,
+          "inertial_only": 285
+        },
+        "status": {
+          "tracking/vision_contributing": 1190,
+          "lost/vision_lost_inertial_only": 105,
+          "stale/capture_expired": 6
+        },
+        "timeout_events": 1,
+        "recovery_anchor": true,
+        "resumed_increment": true,
+        "publish_age_p95_ms": 60.083001
+      },
+      "motion": {
+        "translation": {
+          "translation_xyz_mm": [
+            18.477837075237886,
+            344.5779070189188,
+            12.418650938468268
+          ],
+          "displacement_mm": 345.2963761171686,
+          "heading_deg": -1.483496107388961,
+          "rotation_deg": 4.255542735440781
+        },
+        "turn": {
+          "translation_xyz_mm": [
+            66.23250896631127,
+            -44.124904629653415,
+            -14.174936103020285
+          ],
+          "displacement_mm": 80.83737542791218,
+          "heading_deg": -38.486457173852905,
+          "rotation_deg": 38.975384733268925
+        },
+        "returned": {
+          "translation_xyz_mm": [
+            7.078071486168998,
+            2.597425568212317,
+            4.1673997415794215
+          ],
+          "displacement_mm": 8.61469303874711,
+          "heading_deg": 0.33641402424102107,
+          "rotation_deg": 1.6930540953813054
+        },
+        "stationary": {
+          "translation_xyz_mm": [
+            0.2703365837860627,
+            -0.33726843677091106,
+            -0.03851680807930162
+          ],
+          "displacement_mm": 0.4339532365124504,
+          "heading_deg": 0.019441524657440538,
+          "rotation_deg": 0.02783563641976428
+        },
+        "cover_residual": {
+          "translation_xyz_mm": [
+            -2995.4636045656152,
+            -192.5455093625479,
+            1355.179596580905
+          ],
+          "displacement_mm": 3293.385449418591,
+          "heading_deg": -0.27455788473690185,
+          "rotation_deg": 0.4267190170163083
+        },
+        "dark_counts": {
+          "inertial_only": 274
+        },
+        "dark_seconds": 9.666673,
+        "loss_relative_to_dark_ms": -66.62,
+        "recovery_relative_to_clear_ms": 266.614,
+        "recovery_anchor": true,
+        "raw_camera_frames": 3790,
+        "raw_camera_span_s": 129.731266,
+        "frame_sequence_holes": 176
+      },
+      "camera_hz": 29.206529133848118,
+      "observer": {
+        "recorded_frame_keys_in_live_outcomes": 3790,
+        "live_outcomes_inside_recorded_frame_span": 3790,
+        "source_sdk_drops_delta": 101,
+        "interior_status_span_s": 129.398011,
+        "camera_sequence_gaps_delta": 174,
+        "max_sdk_uvc_delta_ns": 396
+      }
+    }
+  },
+  "vo_recorder_boundaries": {
+    "outcomes_before_first_frame": 31,
+    "without_frame_inside_frame_span": 0,
+    "outcomes_after_last_frame": 0,
+    "without_sample_before_first_sample": 30,
+    "without_sample_inside_sample_span": 0,
+    "without_sample_after_last_sample": 0,
+    "complete_three_way_joins": 3261
+  },
+  "vo_restart_audit": {
+    "frames": 184,
+    "samples": 184,
+    "outcomes": 184,
+    "excluded_other_generation": {},
+    "outcomes_without_frame": 0,
+    "outcomes_without_sample": 0,
+    "frames_without_outcome": 0,
+    "quality": {
+      "visual": 184
+    },
+    "status": {
+      "starting/awaiting_capture": 27,
+      "tracking/vision_contributing": 64
+    },
+    "timeout_events": 0,
+    "recovery_anchor": false,
+    "resumed_increment": false,
+    "publish_age_p95_ms": 60.208987
+  },
+  "shutdown": {
+    "expired": true,
+    "expiry_ns": 300000000,
+    "age_ns": 303444091,
+    "publishers": 0
+  },
+  "loaded": {
+    "vo": {
+      "decoded": 542,
+      "viewer_size": [
+        640,
+        480
+      ],
+      "viewer_seconds": 23.078595863,
+      "window_seconds": 20.26568263,
+      "quality": {
+        "visual": 454,
+        "lost": 5
+      },
+      "camera_hz": 24.30019872459515,
+      "camera_sequence_gaps": 228,
+      "single_camera_generation_across_viewer": true,
+      "tracks": {
+        "rgb": {
+          "admitted": 457,
+          "discarded_on_gap": 0,
+          "encoded": 456,
+          "finalized": 456,
+          "gaps": 0,
+          "overload_dropped": 1,
+          "rate_dropped": 0,
+          "received": 457,
+          "rejected": 0
+        },
+        "depth": {
+          "admitted": 457,
+          "discarded_on_gap": 0,
+          "encoded": 457,
+          "finalized": 457,
+          "gaps": 0,
+          "overload_dropped": 0,
+          "rate_dropped": 0,
+          "received": 457,
+          "rejected": 0
+        },
+        "annotated": {
+          "admitted": 456,
+          "discarded_on_gap": 0,
+          "encoded": 456,
+          "finalized": 456,
+          "gaps": 0,
+          "overload_dropped": 0,
+          "rate_dropped": 0,
+          "received": 457,
+          "rejected": 1
+        }
+      },
+      "cones_hz": 24.308559778135205,
+      "coco_hz": 24.29547184882957,
+      "anchors": 103,
+      "continuous_visual_increment_hz": 17.319919906393995,
+      "max_sdk_uvc_delta_ns": 117,
+      "source_sdk_drops_delta": 114,
+      "outcome_hz": 22.6491260314383,
+      "camera_status_window_s": 19.999836442,
+      "outcome_count": 459,
+      "publish_age_p95_ms": 65.096137
+    },
+    "vio": {
+      "decoded": 544,
+      "viewer_size": [
+        640,
+        480
+      ],
+      "viewer_seconds": 23.080247391,
+      "window_seconds": 20.232284949,
+      "quality": {
+        "visual_inertial": 516,
+        "inertial_only": 1
+      },
+      "camera_hz": 25.497707076619918,
+      "camera_sequence_gaps": 180,
+      "single_camera_generation_across_viewer": true,
+      "tracks": {
+        "rgb": {
+          "admitted": 520,
+          "discarded_on_gap": 0,
+          "encoded": 520,
+          "finalized": 520,
+          "gaps": 0,
+          "overload_dropped": 0,
+          "rate_dropped": 0,
+          "received": 520,
+          "rejected": 0
+        },
+        "depth": {
+          "admitted": 520,
+          "discarded_on_gap": 0,
+          "encoded": 520,
+          "finalized": 520,
+          "gaps": 0,
+          "overload_dropped": 0,
+          "rate_dropped": 0,
+          "received": 520,
+          "rejected": 0
+        },
+        "annotated": {
+          "admitted": 520,
+          "discarded_on_gap": 0,
+          "encoded": 520,
+          "finalized": 520,
+          "gaps": 0,
+          "overload_dropped": 0,
+          "rate_dropped": 0,
+          "received": 521,
+          "rejected": 1
+        }
+      },
+      "cones_hz": 25.549692469849102,
+      "coco_hz": 25.550240031729977,
+      "anchors": 80,
+      "continuous_visual_increment_hz": 21.54971626284602,
+      "max_sdk_uvc_delta_ns": 432,
+      "source_sdk_drops_delta": 90,
+      "outcome_hz": 25.553218596081173,
+      "camera_status_window_s": 20.001798533,
+      "outcome_count": 517,
+      "publish_age_p95_ms": 65.046595
+    }
+  },
+  "distinct_camera_and_estimator_generations_on_restart": true
+}
