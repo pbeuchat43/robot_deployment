@@ -4,7 +4,7 @@
   "components": {
     "rgbd_camera": {
       "url": "https://github.com/pbeuchat43/rgbd_camera.git",
-      "commit": "b428b1de8f7be8620e55a2c1572c1c628f4219aa",
+      "commit": "7eccd26b1de084d1268940f228ee85c98488d1ed",
       "baseline_main": "0f26452e4e30e7fe68a0bbb1a0488c4eda33450d"
     },
     "rgbd_object_detector": {
@@ -23,7 +23,7 @@
     },
     "visual_odometry": {
       "url": "https://github.com/pbeuchat43/visual_odometry.git",
-      "commit": "4e5512e5a0e5df09811e714ae5f6a9478a516714"
+      "commit": "8a50221c6c09352ca92be78ff43888bc13030673"
     }
   },
   "dependencies": {

@@ -46,7 +46,8 @@ def stage(graph, release, cache, command):
     resources = ("neural_depth_5.9.model2", "neural_depth_light_5.11.model2")
     if profile["zed_depth_device"] == "PVA":
         resources += ("neural_depth_light_accel_5.13.model2",)
-    if camera["zed_detection_presets"]:
+    tracking = camera["zed_detection_presets"] or graph["site"].get("visual_odometry", {}).get("zed_gen3_bench", False)
+    if tracking:
         resources += ("positional_tracking_2.3.model2",)
     (prefix / "settings").mkdir(exist_ok=True)
     copy_input(staging, prefix, calibration)
@@ -67,7 +68,7 @@ def stage(graph, release, cache, command):
         relative = "resources/" + engines[0].name
         copy_input(staging, prefix, relative)
         files.append(relative)
-    if camera["zed_detection_presets"]:
+    if tracking:
         tracking_engines = sorted(within(staging, "resources").glob(".positional_tracking_2.3*_optimized-*"))
         for engine in tracking_engines:
             relative = "resources/" + engine.name
@@ -77,7 +78,7 @@ def stage(graph, release, cache, command):
         camera_profile=graph["site"]["camera_profiles"]["zed"], depth_mode=profile["zed_depth_mode"],
         depth_device=profile["zed_depth_device"], capture_fps=profile["zed_capture_fps"],
         output_fps=profile["fps"], depth_fill=False, depth_stabilization=0, engine_bundle=engine_bundle,
-        sdk_tracking_model="GEN_3" if camera["zed_detection_presets"] else None,
+        sdk_tracking_model="GEN_3" if tracking else None,
         artifacts={name: file_digest(prefix / name) for name in files})
     write_json(prefix / "zed-installation.json", manifest)
 
@@ -102,6 +103,11 @@ def verify_artifacts(graph, release, *, check_session=True):
             manifest["depth_mode"] == profile["zed_depth_mode"] and manifest["depth_device"] == profile["zed_depth_device"]
             and manifest["capture_fps"] == profile["zed_capture_fps"] and
             f"settings/SN{serial}.conf" in manifest["artifacts"], "Installed ZED selection differs from this site")
+    if graph["site"].get("visual_odometry", {}).get("zed_gen3_bench"):
+        model = "positional_tracking_2.3.model2"
+        require(manifest.get("sdk_tracking_model") == "GEN_3" and
+                manifest["artifacts"].get("resources/" + model) == pin["models"][model],
+                "GEN_3 bench requires the pinned positional tracking model in the release")
     for relative, checksum in manifest["artifacts"].items():
         source = within(prefix, relative)
         require(source.is_file() and file_digest(source) == checksum, "Staged ZED artifact is missing or changed: " + relative)

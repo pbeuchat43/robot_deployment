@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 from .artifacts import run
+from .odometry import needs_isaac
 from .configuration import require, load, encoded, digest
 
 PACKAGES = """
@@ -70,7 +71,7 @@ def package_plan(graph):
     packages = list(PACKAGES)
     if graph["site"]["hardware"]["front_camera"]["variant"] == "zed_2i":
         packages.append("zstd")
-    if graph["site"]["visual_odometry"]["enabled"]:
+    if needs_isaac(graph):
         if graph["site"]["visual_odometry"]["backend"] == "docker":
             # JetPack supplies the NVIDIA runtime. Validate daemon/GPU setup in
             # the backend build/qualification; never change Docker during launch.

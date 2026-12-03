@@ -12,6 +12,7 @@ from robot_runtime.common import Fault
 from robot_runtime.ipc import request
 from robot_runtime.maintenance import STATE_SCHEMA, stopped
 
+from .odometry import needs_isaac
 from .configuration import load, require
 from .platform import admit, inspect, package_version
 from .records import Attempt, locked, write_json
@@ -53,7 +54,7 @@ def verify_release(site, release_id):
     recorded_host = json.loads((release / "host.json").read_text())
     mismatches = [name for name, version in recorded_host["packages"].items() if package_version(name) != version]
     require(not mismatches, "Release host packages changed; application rollback cannot undo apt: " + ", ".join(mismatches))
-    if graph["site"]["visual_odometry"]["enabled"]:
+    if needs_isaac(graph):
         from .odometry import artifact
         artifact(graph, release, check_available=True)
     return release, graph

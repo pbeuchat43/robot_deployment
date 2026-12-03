@@ -32,6 +32,9 @@ camera_profiles: {oak: oak-720p30, d455: d455-720p30}
 # For a site dedicated to ZED, set camera_profiles: {zed: zed-720p30-neural-gpu}.
 # Install VO/VIO capabilities during maintenance; every runtime default stays Off.
 # Select docker (default) or native here, then stage a new release.
+# Private GEN_3 qualification on the dedicated zed-720p30-neural-gpu site:
+# visual_odometry: {enabled: true, backend: docker, zed_gen3_bench: true}
+# backend selects Isaac packaging on eligible non-ZED cameras.
 visual_odometry: {enabled: false, backend: docker}
 recording:
   budget_bytes: 10000000000

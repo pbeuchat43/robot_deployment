@@ -58,7 +58,7 @@ def build_profile(graph, site_path, release, output):
         detail = camera_profile if detection == "off" else preset_labels[detection]
         entry = dict(id=identity, label=f"{label} / {model_label} / {detail}" + (" / " + odometry.upper() if odometry != "off" else ""),
                      selections=selections, argv=["/bin/bash", wrapper, site["runtime_python"], "-m", "robot_deployment.launch"])
-        if odometry != "off" and source["visual_odometry"]["backend"] == "docker":
+        if camera != "zed" and odometry != "off" and source["visual_odometry"]["backend"] == "docker":
             entry["docker"] = docker_recipe(graph, release, environment)
         modes.append(entry)
     default_camera = VARIANTS[source["hardware"]["front_camera"]["variant"]]

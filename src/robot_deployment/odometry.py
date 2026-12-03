@@ -13,6 +13,13 @@ def model_names(selection):
     return ["cones", "coco"] if selection == "both" else [selection]
 
 
+def needs_isaac(graph):
+    settings = graph['site']['visual_odometry']
+    if not settings['enabled']:
+        return False
+    return not settings.get('zed_gen3_bench') or any(family != 'zed' for family in camera_families(graph))
+
+
 def modes(graph):
     enabled = graph['site']['visual_odometry']['enabled']
     front_camera = graph['site']['hardware']['front_camera']
@@ -26,6 +33,8 @@ def modes(graph):
             odometry.append("vo")
             if "combined_imu" in outputs and "imu_acquisition" in events:
                 odometry.append("vio")
+        if camera == "zed" and enabled and graph["site"]["visual_odometry"].get("zed_gen3_bench"):
+            odometry = ["off", "vo", "vio"]
         for model in models:
             for mode in odometry:
                 suffix = "" if mode == "off" else "-" + mode
@@ -63,6 +72,26 @@ def artifact(graph, release, *, check_available=False):
 
 def configure(graph, release, camera, profile, mode, mount, *, check_available):
     require(camera['fps'] == 30., 'Stereo odometry requires the admitted 30 Hz camera profile')
+    if camera['backend'] == 'zed':
+        require(graph['site']['visual_odometry'].get('zed_gen3_bench') and
+                graph['site']['camera_profiles']['zed'] == 'zed-720p30-neural-gpu' and
+                (camera['width'], camera['height'], camera['zed_capture_fps'], camera['zed_depth_mode'],
+                 camera['zed_depth_device']) == (1280, 720, 30, 'NEURAL', 'GPU'), 'Unsupported GEN_3 bench profile')
+        camera['zed_odometry_mode'] = mode
+        namespace = '/' + graph['site']['ros']['namespace']
+        components = graph['sources']['components']
+        config = dict(schema_version=1, estimator='zed_gen3', mode=mode, timing_reference='zed_sdk_image',
+                      namespace=namespace, camera_node=namespace + '/camera', source_id='zed:' + camera['device_id'],
+                      frames=dict(body=mount['child_frame'], optical=mount['optical_frame'], odom='odom'),
+                      optical_rotation_rpy_rad=mount['optical_rotation_rpy_rad'],
+                      max_age_ns=round(camera['max_frame_age_ms'] * 1e6),
+                      sdk_version=graph['sources']['dependencies']['zed']['version'],
+                      camera_revision=components['rgbd_camera']['commit'],
+                      adapter_revision=components['visual_odometry']['commit'])
+        runner = Path(release) / 'ros/install/lib/zed_odometry_adapter/zed_odometry_adapter'
+        if check_available:
+            require(runner.is_file(), 'Install the GEN_3 host adapter before starting the bench profile')
+        return dict(backend='zed_sdk', argv=[str(runner)], config=config, startup_timeout_seconds=90.)
     camera.update(publish_stereo=True, enable_imu=mode == 'vio', combine_imu=mode == 'vio')
     if camera['backend'] == 'oak':
         camera.update(imu_rate_hz=200 if mode == 'vio' else 0, mono_exposure_us=20000, mono_iso=800)

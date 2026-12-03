@@ -12,6 +12,7 @@ import uuid
 import zipfile
 
 from . import components
+from .odometry import needs_isaac
 from .configuration import CAMERA_SDK, camera_families, load, parameters, structure_identity, encoded, digest, file_digest, identifier, require
 from .platform import package_plan
 from .preparation import effective
@@ -177,7 +178,7 @@ def install(site_path, *, definitions=None, deployment_wheel=None, source_cache=
                 zed.seed_native_optimization(graph, release)
             attempt.stage("engines", ["models"], lambda: components.engines(release, command, families=families))
             attempt.stage("native-video", ["av-native"], lambda: components.native(selected, release, root / "cache/downloads", command))
-            if graph["site"]["visual_odometry"]["enabled"]:
+            if needs_isaac(graph):
                 attempt.stage("visual-odometry", ["visual-odometry"], lambda: components.odometry(graph, selected, release, root / "cache/downloads", command))
             attempt.stage("configuration", ["runtime.json", "profile.identity.json", "services"],
                           lambda: configure(graph, release, command))

@@ -8,7 +8,7 @@ import sys
 
 from .artifacts import verify_source
 from .commands import graph_for
-from .components import ros_cmake_args, ros_environment, ros_packages, ros_source, with_ros
+from .components import ros_cmake_args, ros_environment, ros_packages, ros_sources, with_ros
 from .configuration import camera_families, file_digest, require
 from .maintenance import current
 from .records import claim, locked, write_json
@@ -52,14 +52,13 @@ def ros(site_path=None, definitions=None, *, workspace, clean=False):
             checkout = installation / "cache/git" / (name + "-" + revision)
             require(checkout.is_dir(), "Missing pinned system source; complete installation first: " + name)
             verify_source(checkout, revision)
-            package = ros_source(name, checkout)
-            require(package.is_dir(), "Missing pinned ROS package: " + str(package))
-            link_name = {"robot_runtime": "robot_runtime_recording", "visual_odometry": "visual_odometry_interfaces"}.get(name, name)
-            link = source / link_name
-            if link.exists() or link.is_symlink():
-                require(link.is_symlink() and link.resolve() == package.resolve(), "System source binding changed; use a new owned build directory")
-            else:
-                link.symlink_to(package, target_is_directory=True)
+            for link_name, package in ros_sources(name, checkout, families).items():
+                require(package.is_dir(), "Missing pinned ROS package: " + str(package))
+                link = source / link_name
+                if link.exists() or link.is_symlink():
+                    require(link.is_symlink() and link.resolve() == package.resolve(), "System source binding changed; use a new owned build directory")
+                else:
+                    link.symlink_to(package, target_is_directory=True)
     with locked(output):
         record = output / "binding.json"
         identity = dict(schema_version=1, underlay=str(setup), underlay_sha256=file_digest(setup), workspace=workspace)

@@ -28,7 +28,7 @@ Obtain a clean deployment Git checkout at the selected full commit from the
 [canonical repository](https://github.com/pbeuchat43/robot_deployment), or transfer
 that checkout through a Git bundle. Unpublished component commits can be supplied
 as Git repositories or `NAME.bundle` files in a private source-cache directory. The recognized names
-are `robot_runtime`, `rgbd_camera`, `rgbd_object_detector`, `vision_msgs` and
+are `robot_runtime`, `rgbd_camera`, `rgbd_object_detector`, `visual_odometry`, `vision_msgs` and
 `cone_artifact`; optional firmware uses `pico-sdk`, `picotool`,
 `firmware-bno08x` and `firmware-traxxas`.
 

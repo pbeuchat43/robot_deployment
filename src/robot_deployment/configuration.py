@@ -159,7 +159,10 @@ def load(site_path, root=None, *, inputs=None):
     version(site, ("composition", "platform", "robot_id", "runtime_account", "storage", "network", "credentials"),
             ("ros", "runtime_namespace", "hardware", "camera_profiles", "workspaces", "management", "shell", "recording", "visual_odometry"), context="site")
     site.setdefault("visual_odometry", dict(enabled=False, backend="docker"))
-    keys(site["visual_odometry"], ("enabled", "backend"), context="visual_odometry")
+    keys(site["visual_odometry"], ("enabled", "backend"), ("zed_gen3_bench",), context="visual_odometry")
+    bench = site["visual_odometry"].get("zed_gen3_bench", False)
+    require(type(bench) is bool and (not bench or site["visual_odometry"]["enabled"] is True),
+            "zed_gen3_bench requires visual_odometry.enabled")
     require(type(site["visual_odometry"]["enabled"]) is bool and site["visual_odometry"]["backend"] in ("docker", "native"), "Select an explicit installed odometry backend")
     for key in ("composition", "platform", "robot_id", "runtime_account"):
         identifier(site[key], "site." + key)
@@ -294,6 +297,9 @@ def load(site_path, root=None, *, inputs=None):
     keys(site["camera_profiles"], (), tuple(VARIANTS[variant] for variant in variants), context="camera_profiles")
     if camera["variant"] == "zed_2i":
         site["camera_profiles"].setdefault("zed", "zed-720p30-neural-gpu")
+    if bench:
+        require(camera["variant"] == "zed_2i" and site["camera_profiles"].get("zed") == "zed-720p30-neural-gpu",
+                "GEN_3 bench requires the enrolled ZED 2i on zed-720p30-neural-gpu")
     require(VARIANTS[camera["variant"]] in site["camera_profiles"],
             "Declare a profile for the selected camera")
     for family, name in site["camera_profiles"].items():

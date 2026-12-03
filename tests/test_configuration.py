@@ -136,6 +136,31 @@ class ConfigurationTests(unittest.TestCase):
             zed_onnx_models=["cones", "coco"] if tracking else [])
         self.save()
 
+    def test_gen3_bench_modes_and_frozen_camera_owner(self):
+        self.select_zed(tracking=True)
+        self.site["visual_odometry"] = dict(enabled=True, backend="docker", zed_gen3_bench=True)
+        self.site["camera_profiles"] = {"zed": "zed-720p30-neural-gpu"}
+        self.save()
+        graph, release = self.graph(), self.work / "release"
+        profile, _ = validate(build_profile(graph, self.path, release, self.work / "runtime.json"), check_paths=False)
+        unit = profile["units"][0]
+        self.assertEqual(unit["default_launch_mode"], "zed-both")
+        self.assertFalse(any("docker" in entry for entry in unit["launch_modes"]))
+        for mode in ("vo", "vio"):
+            snapshot = effective(graph, release, "zed-both-" + mode, check_artifacts=False)
+            camera, estimator = snapshot["nodes"]["camera"], snapshot["odometry"]
+            self.assertEqual(camera["zed_odometry_mode"], mode)
+            self.assertFalse(camera.get("publish_stereo") or camera["enable_imu"])
+            self.assertEqual(estimator["backend"], "zed_sdk")
+            self.assertEqual(estimator["config"]["source_id"], "zed:12345678")
+            self.assertEqual(estimator["config"]["timing_reference"], "zed_sdk_image")
+            self.assertEqual(estimator["config"]["frames"]["optical"], camera["optical_frame"])
+        self.assertIsNone(effective(graph, release, "zed-both-lucid-tracking", check_artifacts=False)["odometry"])
+        self.site["camera_profiles"]["zed"] = "zed-720p30-neural-light-gpu"
+        self.save()
+        with self.assertRaisesRegex(ConfigurationError, "GEN_3 bench"):
+            self.graph()
+
     def test_zed_catalog_preparation_and_replacement_boundary(self):
         self.select_zed()
         release = self.work / "release"

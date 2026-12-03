@@ -66,7 +66,7 @@ def main():
         health = ExecuteProcess(cmd=[sys.executable, "-m", "robot_deployment.odometry_health", "--config", configuration], output="screen")
         required.append(health)
         actions.append(health)
-        if estimator["backend"] == "native":
+        if estimator["backend"] in ("native", "zed_sdk"):
             native = ExecuteProcess(cmd=[*estimator["argv"], configuration], output="screen")
             required.append(native)
             actions.append(native)

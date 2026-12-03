@@ -20,6 +20,8 @@ class ZedTests(unittest.TestCase):
     select_zed = test_configuration.ConfigurationTests.select_zed
     def test_private_stage_reuses_verified_assets_and_excludes_timing_cache(self):
         self.select_zed()
+        self.site["visual_odometry"] = dict(enabled=True, backend="native", zed_gen3_bench=True)
+        self.save()
         graph = self.graph()
         pin = graph["sources"]["dependencies"]["zed"]
         staging = self.work / "offline"
@@ -31,7 +33,7 @@ class ZedTests(unittest.TestCase):
         engine.write_bytes(b"optimized fixture")
         release = self.work / "release"
         prefix = sdk_prefix(release)
-        fixture_models = ("neural_depth_5.9.model2", "neural_depth_light_5.11.model2")
+        fixture_models = ("neural_depth_5.9.model2", "neural_depth_light_5.11.model2", "positional_tracking_2.3.model2")
 
         def extract(argv):
             self.assertEqual(argv, ["/bin/sh", self.work / "installer", "--noexec", "--target", prefix])

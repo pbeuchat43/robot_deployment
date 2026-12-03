@@ -48,8 +48,14 @@ profiles supply rectified-left colour and registered depth at 1280×720 and
 `zed-720p30-neural-light-gpu` selects the alternative GPU model. The
 `zed-720p30-neural-light-pva-experimental` and
 `zed-720p60-neural-gpu-capped30-experimental` choices are for experiments.
-The installed ZED modes offer Odometry Off because the SDK image event does
-not establish the eye exposure midpoints required for public VO/VIO.
+Ordinary sites offer Odometry Off for ZED. On a private 720p30 NEURAL/GPU
+site, `visual_odometry.zed_gen3_bench: true` with `enabled: true` additionally
+offers SDK GEN_3 VO/VIO. Standard Lucid detectors can run in these modes.
+SDK object-tracking presets use Odometry Off. The bench uses the SDK stereo-pair
+event, with unknown per-eye midpoints, and a capture-keyed tracking outcome.
+The dedicated ZED site fits within the runtime catalog. On mixed sites the
+existing 40-mode maximum applies across all camera and SDK detection presets.
+See the [qualification procedure](zed-gen3-bench.md).
 
 `zed_detection_presets: true` adds experimental tracking to the catalog.
 Lucid + ZED tracking runs the same Lucid model(s), then exchanges exact-grab

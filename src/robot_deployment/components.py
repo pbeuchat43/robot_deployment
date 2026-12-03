@@ -98,8 +98,15 @@ def ros_packages(selected):
     return ("rgbd_camera", "rgbd_object_detector", "vision_msgs", "robot_runtime") + tuple(name for name in ("visual_odometry", "rc_car_interface") if name in selected)
 
 
-def ros_source(name, checkout):
-    return checkout / {"robot_runtime": "ros/robot_runtime_recording", "visual_odometry": "visual_odometry_interfaces"}.get(name, "")
+def ros_sources(name, checkout, families):
+    if name == "robot_runtime":
+        return {"robot_runtime_recording": checkout / "ros/robot_runtime_recording"}
+    if name == "visual_odometry":
+        packages = {"visual_odometry_interfaces": checkout / "visual_odometry_interfaces"}
+        if "zed" in families:
+            packages["zed_odometry_adapter"] = checkout / "zed_odometry_adapter"
+        return packages
+    return {name: checkout}
 
 
 def ros_build(selected, release, command, *, families=("oak", "d455")):
@@ -107,10 +114,9 @@ def ros_build(selected, release, command, *, families=("oak", "d455")):
     (workspace / "src").mkdir(parents=True)
     for name in ros_packages(selected):
         # Colcon compiles from verified sources and writes separate build/install trees.
-        package = ros_source(name, selected[name])
-        require(package.is_dir(), "Missing pinned ROS package: " + str(package))
-        link_name = {"robot_runtime": "robot_runtime_recording", "visual_odometry": "visual_odometry_interfaces"}.get(name, name)
-        (workspace / "src" / link_name).symlink_to(package, target_is_directory=True)
+        for link_name, package in ros_sources(name, selected[name], families).items():
+            require(package.is_dir(), "Missing pinned ROS package: " + str(package))
+            (workspace / "src" / link_name).symlink_to(package, target_is_directory=True)
     argv = ["colcon", "build", "--merge-install", "--executor", "sequential", "--cmake-args",
             *ros_cmake_args(release, families=families)]
     command(with_ros(argv), cwd=workspace, env=ros_environment(release, families=families))
